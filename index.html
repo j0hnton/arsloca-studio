@@ -213,6 +213,85 @@ img,video{max-width:100%}h1,h2,h3,p{overflow-wrap:break-word}
 @media(max-width:600px){header{justify-content:center}nav{justify-content:center;font-size:.85rem}.fields{grid-template-columns:minmax(0,1fr)}
  .hero{min-height:640px}.hero h1{font-size:2.1rem}.bar button{padding:9px 14px}}
 @media(max-height:500px) and (orientation:landscape){.hero{min-height:520px}.hero h1{font-size:1.8rem}}
+/* interactive area: 3D view on top, controls underneath so nothing is covered */
+.hero{display:flex!important;flex-direction:column;height:auto!important;min-height:0!important}
+#stage{position:relative!important;inset:auto!important;width:100%;height:calc(100vh - 170px);height:calc(100svh - 170px);min-height:440px;max-height:900px;overflow:hidden}
+.hero.in #stage{height:72vh;height:72svh;min-height:380px}
+#bar{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-items:center!important;gap:12px 24px;padding:14px var(--side) 18px;pointer-events:auto!important;z-index:2;background:#000}
+#bar button{margin:0!important;min-height:44px}
+#rooms,#tiles,#walls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#rooms[hidden],#tiles[hidden],#walls[hidden]{display:none!important}
+#tiles button{width:44px;height:44px}#walls button{width:44px;height:44px}
+#tiles strong,#walls strong{width:auto!important}
+.copy{top:24px!important}
+@media(max-width:1100px){#why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px) and (max-width:1199px){
+ body{font-size:16px}:root{--side:40px}
+ #work .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#work .card .phone{width:220px!important}
+ #why h2{grid-column:1/-1}#why .intro{grid-column:1;grid-row:2/4}#why .chips{grid-column:2;grid-row:2}#why #reason{grid-column:2;grid-row:3;align-self:start}
+ #news{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:699px){
+ body{font-size:15px}:root{--side:20px}
+ #why{grid-template-columns:minmax(0,1fr)!important}#why h2,#why .intro,#why .chips,#why #reason{grid-column:1!important;grid-row:auto!important}
+ header{flex-direction:column;gap:8px}header nav{width:100%;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:.8rem}header nav a{padding:8px 0}
+ header{position:relative!important}
+ #stage{height:560px;height:max(480px,70svh)}.hero.in #stage{height:64vh;height:64svh}
+ #bar>button{width:100%}
+ #rooms:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #tiles,#walls{width:100%;justify-content:flex-start;flex-wrap:nowrap}#tiles strong,#walls strong{margin-right:auto}
+ .copy p{font-size:.95rem}.go{font-size:.72rem;padding:6px 8px}
+ .chips button{flex:1 1 40%;min-height:44px}}
+@media(max-height:500px) and (orientation:landscape){header{position:relative!important}#stage,.hero.in #stage{height:88vh;height:88svh;min-height:300px}}
+/* v2 */
+#menu{display:none}
+.hero #stage{height:calc(100svh - 110px)!important;min-height:520px}
+.hero.in #stage{height:70svh!important;min-height:420px}
+.hero:not(.in) #bar{display:none!important}
+#wear{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:3;white-space:nowrap;font-size:1rem!important;padding:14px 28px}
+.hero.in #wear{top:12px;right:12px;left:auto;bottom:auto;transform:none;font-size:.8rem!important;padding:9px 14px}
+#wear:active{transform:translateX(-50%)}
+#hint{position:absolute;left:50%;bottom:calc(7% + 68px);transform:translateX(-50%);z-index:2;margin:0;width:max-content;max-width:90%;padding:9px 16px;border-radius:30px;background:#ffffff1f;border:1px solid #fff8;color:#fff;font-size:.85rem;text-align:center;pointer-events:none;animation:nudge 2.2s ease-in-out infinite}
+#hint::before{content:"👆 "}@keyframes nudge{50%{margin-bottom:8px}}.hero.in #hint{display:none}
+#bar{display:grid!important;grid-template-columns:1fr auto 1fr;grid-template-areas:"tiles rooms walls";align-items:end!important;gap:14px!important}
+#rooms:not([hidden]){grid-area:rooms;display:grid!important;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px;width:auto}
+#tiles,#walls{display:flex;flex-wrap:wrap!important;gap:8px;width:auto!important}
+#tiles{grid-area:tiles;justify-content:flex-start!important}#walls{grid-area:walls;justify-content:flex-end!important}
+#tiles strong,#walls strong{flex:0 0 100%;background:none;padding:0;margin:0!important}#walls strong{text-align:right}
+@media(max-width:699px){
+ #bar{grid-template-columns:1fr 1fr;grid-template-areas:"rooms rooms" "tiles walls"}
+ #rooms:not([hidden]){width:100%}#tiles button,#walls button{width:36px!important;height:36px!important;min-height:36px!important}#tiles,#walls{gap:6px}
+ header{flex-direction:row!important;justify-content:space-between!important;flex-wrap:wrap}
+ header nav{display:flex!important;width:auto!important;order:3;flex:1 0 100%;justify-content:center;gap:24px!important;font-size:.95rem!important}
+ header nav a[href="#book"],header nav a[href="#articles"],header nav a[href="#careers"]{display:none}
+ header.open nav{flex-direction:column;align-items:center;gap:4px!important}header.open nav a{display:block!important;padding:10px}
+ #menu{display:block;background:none!important;color:#fff;box-shadow:none!important;font-size:1.7rem!important;padding:4px 10px;line-height:1}}
+/* why */
+#why{display:block!important;text-align:center}
+#why .intro{max-width:52ch!important;margin:0 auto 28px!important;font-size:1.1rem!important}
+#why .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:20px}#why .chips button{flex:0 1 auto}
+#why #reason{max-width:56ch!important;margin:0 auto!important;min-height:5.5em!important}
+#why .chips button::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(110deg,#0000 35%,#fff 50%,#0000 65%) 0 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:sweep 3s linear infinite;pointer-events:none}
+#why .chips button:nth-child(2)::after{animation-delay:.25s}#why .chips button:nth-child(3)::after{animation-delay:.5s}#why .chips button:nth-child(4)::after{animation-delay:.75s}#why .chips button:nth-child(5)::after{animation-delay:1s}
+@keyframes sweep{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){#why .chips button::after,#hint{animation:none}}
+/* booking */
+@media(min-width:700px){#book>*{max-width:880px!important}
+ #book .fields{grid-template-columns:1fr 1fr!important;gap:16px 32px;align-items:stretch}
+ #book .fields>label{grid-column:1!important}
+ #calbox{grid-column:2!important;grid-row:1/span 4;max-width:none!important;background:var(--card);padding:18px;border-radius:8px}}
+#upl{width:min(92vw,380px)}#upl label{margin:12px 0}
+@media(max-width:699px){.hero.in #stage{height:54svh!important;min-height:300px!important}#bar{padding-top:10px!important;padding-bottom:10px!important;gap:10px!important}#bar #rooms button{min-height:40px}}
+#hint{animation:navpop 6s .6s both!important;background:#000d!important;border:1px solid #ff5c00!important;border-radius:6px!important;font-weight:600;letter-spacing:.02em}
+#hint::before{content:"‹ ›";margin-right:10px;color:#ff5c00;font-weight:700}
+#hint::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#ff5c00}
+@keyframes navpop{0%{opacity:0;margin-bottom:-12px}8%{opacity:1;margin-bottom:6px}12%,85%{opacity:1;margin-bottom:0}100%{opacity:0;visibility:hidden}}
+#work h2{text-align:center}#work>p,#work .more{display:block;width:fit-content;margin-left:auto;margin-right:auto}
+#why #reason{line-height:1.7;max-width:62ch!important;min-height:8em!important}
+#show{position:fixed;inset:0;z-index:60;pointer-events:none;background:#05031acc;animation:showfade 5s both}
+#show canvas{width:100%;height:100%;display:block}#show p{position:absolute;left:0;right:0;bottom:14%;margin:0;padding:0 20px;text-align:center;color:#fff;font:800 clamp(1.4rem,5vw,2.8rem) Archivo,sans-serif;text-shadow:0 3px 14px #000}
+@keyframes showfade{0%{opacity:0}8%,90%{opacity:1}100%{opacity:0}}
+:is(button,.btn):not(#cal button,#x,#menu){overflow:hidden}
+:is(button,.btn):not(#cal button,#x,#menu)::after{content:""!important;position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(110deg,#0000 35%,#fff 50%,#0000 65%) 0 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:sweep 3s linear infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){:is(button,.btn):not(#cal button,#x,#menu)::after{animation:none;display:none}}
 </style>
 </head>
 <body>
@@ -271,7 +350,7 @@ img,video{max-width:100%}h1,h2,h3,p{overflow-wrap:break-word}
    Change only the text between the quote marks. Keep commas and brackets. */
 const SITE={
  phone:"254708123820",                  // country code first, no + or spaces
- email:"john.arsloca@gmail.com",
+ email:"design@arsloca.co.ke",
  social:{"Instagram": "https://www.instagram.com/ars.loca", "Facebook": "https://www.facebook.com/people/Ars-Loca/61563892760910/", "X": "https://x.com/arsloca", "TikTok": "https://www.tiktok.com/@ars.loca"},
 
  // SELECTED WORK: copy one line to add a project. Videos go in the "videos" folder.
@@ -283,18 +362,17 @@ const SITE={
  ],
 
  // WHY VR
- whyIntro:"A drawing asks your client to imagine. VR lets them stand inside the design at full size, look around and feel how big the space is, how a finish repeats and where the light falls. Doubts come up before money is spent on materials and labour, decisions can be made with more confidence, and your proposal is easier to remember.",
+ whyIntro:"Virtual reality turns drawings into spaces your clients can experience at full scale. It builds understanding, speeds up decisions and helps your work stand out. Select your industry to learn more.",
  why:{
-
-  "Tiles and ceramics":"A small sample can’t show how a whole floor or wall will look. In VR your customer sees the tile laid across a full room, at true scale, and can compare colours, sizes and layouts side by side. That helps them choose before ordering and lets your showroom present more of the range than you can physically install.",
-  "Interior design":"Many clients struggle to read floor plans and flat renders. In VR they walk through your concept, judge proportion, colour and furniture placement, and tell you what they would change while changes are still cheap. You spend less time explaining and more time designing.",
-  "Real estate":"Buyers can walk through a unit before it is built, from your sales office or wherever you bring the headset. They understand the layout, room sizes and finishes early, so viewings start with sharper questions and off-plan sales become easier to explain.",
-  "Landscaping":"Planting plans are hard to picture. VR shows paths, paving, level changes, shade and mature planting from eye level, so clients can approve a garden with a clear idea of how it will feel to be in it.",
-  "Architecture and construction":"Review clearances, sightlines and circulation inside the model with clients and contractors together. Problems spotted on screen are far cheaper to fix than problems found in concrete."
- },
+  "Tiles and Ceramics": "A small sample rarely shows how a finish will look across an entire floor or wall. With virtual reality, your customers can view your tiles at true scale within a complete room, compare colours, sizes and layouts, and order with greater confidence.",
+  "Interior Design": "Floor plans and still renders ask clients to imagine the result. A virtual walkthrough lets them experience proportion, material and colour first-hand, so feedback comes early, approvals are clearer and costly changes on site can be reduced.",
+  "Real Estate": "Give buyers a clear sense of a property before it is built. Virtual tours allow them to explore layouts, room sizes and finishes from your sales office or an exhibition stand, supporting better informed purchasing decisions.",
+  "Landscaping": "Planting plans and drawings can be difficult to interpret. Virtual reality presents paths, levels, shade and mature planting from eye level, helping clients understand and approve a design before any ground is broken.",
+  "Architecture and Construction": "Review space, circulation and sightlines with clients and contractors inside the model. Identifying concerns at design stage helps to avoid delays and expensive revisions during construction."
+},
 
  // JOBS: add one line per opening, delete it when the job closes. Example (without the //):
- // {title:"3D Artist",type:"Full time",location:"Nairobi",description:"Build VR rooms.",apply:"mailto:john.arsloca@gmail.com?subject=3D Artist"},
+ // {title:"3D Artist",type:"Full time",location:"Nairobi",description:"Build VR rooms.",apply:"mailto:design@arsloca.co.ke?subject=3D Artist"},
  jobs:[
  ],
  jobsSheet:"",                           // optional: published Google Sheet CSV link
@@ -534,7 +612,7 @@ b(W1,pk,1,.03,.55,-1.6,.02,-.9);[[-2.2,pk],[-2.08,mint],[-1.15,yel]].forEach(([x
 c(W1,crm,.09,.12,.35,.8,-1.9).rotation.z=Math.PI/2;b(W1,crm,.11,.18,.02,.35,.66,-1.84);
 b(W1,wood,.7,.04,.2,-.2,1.6,-1.9);lp(W1,leaf,.13,-.4,1.73,-1.9);c(W1,sky2,.05,.16,0,1.7,-1.9);
 // hover markers
-const layer=document.createElement('div');layer.id='hots';document.querySelector('.hero').append(layer);
+const layer=document.createElement('div');layer.id='hots';stage.append(layer);
 const hots=[['tv',0,2.45,2.1,-.15,'Turn TV on or off'],['lamp0',0,-2.6,1.9,-1.5,'Switch lamp'],['lamp',2,-1.75,1.4,-1.7,'Switch lamp'],['flush',3,-.2,1.2,-1.6,'Flush'],['shower',3,1.5,2.4,-1.5,'Turn shower on or off']].map(([a,r,x,y,z,label])=>{
  const el=document.createElement('span');el.className='hot';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',label);el.dataset.l=label;el.hidden=true;
  el.onclick=()=>act[a]();el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act[a]()}};layer.append(el);return {el,r,p:new THREE.Vector3(x,y,z)}});
@@ -591,6 +669,21 @@ function kfx(t){if(stream.visible)stream.scale.x=stream.scale.z=1+Math.sin(t/40)
 [['cooker',-1.38,1.4,-1.5,'Light the cooker'],['tap',.2,1.6,-1.6,'Turn the tap on or off']].forEach(([a,x,y,z,label])=>{
  const el=document.createElement('span');el.className='hot';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',label);el.dataset.l=label;el.hidden=true;
  el.onclick=()=>act[a]();el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act[a]()}};layer.append(el);hots.push({el,r:1,p:new THREE.Vector3(x,y,z)})});
+// v2: colour and detail
+sag.color.set(0x3f8f8a);cab.color.set(0x2f5d6b);wm.color.set(0xf3e6d3);
+const gold2=mat(0xd9a441,.5,.4),terra=soft(0xc8694a),navy=soft(0x2e3f63),sun=soft(0xf2b84b);
+const frame=(g,x,y,m)=>{b(g,oak,.44,.54,.04,x,y,-1.96);b(g,crm,.36,.46,.02,x,y,-1.93);add(g,ball(.1),m,x,y,-1.91).scale.z=.1};
+const rug=(g,x,z,m,m2)=>{c(g,m,.85,.012,x,.012,z);c(g,m2,.55,.014,x,.016,z);c(g,m,.25,.016,x,.02,z)};
+const books2=(g,x,y,z)=>[terra,navy,sun,mint,pk,crm].forEach((m,i)=>b(g,m,.06,.22+(i%3)*.04,.16,x+i*.07,y+.13,z));
+const shelf=(g,x,y)=>{b(g,wood,.8,.04,.22,x,y,-1.88);books2(g,x-.33,y,-1.88);lp(g,leaf,.1,x+.27,y+.13,-1.88)};
+// living
+rug(L1,.9,.5,terra,crm);frame(L1,-1.6,2.1,terra);frame(L1,.35,2.15,navy);shelf(L1,-2.3,2.5);c(L1,sun,.3,.3,.9,.15,.5);plant(L1,-2.6,1.4);b(L1,sun,.34,.3,.14,-1.9,.8,-1.6).rotation.z=.15;
+// kitchen
+rug(K1,1.7,.9,navy,sun);frame(K1,1.75,1.75,sun);shelf(K1,-1.4,2.75);[0,1,2,3,4].forEach(i=>lp(K1,[terra,sun,leaf][i%3],.06,-2.3+i*.13,1,-1.55));plant(K1,-2.6,1.3);
+// bedroom
+rug(D1,1.6,.4,navy,pk);[-1,-.3,.4].forEach((x,i)=>frame(D1,x,2.3,[terra,sun,navy][i]));shelf(D1,-2.3,2.1);b(D1,terra,.5,.26,.3,.35,.8,-1.3);c(D1,sun,.32,.34,1.9,.17,.9);
+// washroom
+rug(W1,.6,.2,sky2,crm);frame(W1,.5,2.1,sky2);shelf(W1,-.6,2.45);c(W1,wood,.22,.42,.75,.21,-1.6);[0,1,2].forEach(i=>b(W1,[crm,pk,mint][i],.34,.09,.26,.75,.47+i*.1,-1.6));plant(W1,2.6,1.2);
 const v3=new THREE.Vector3();
 const watch=document.createElement('button');watch.type='button';watch.className='go';watch.textContent='Watch larger';watch.hidden=true;watch.onclick=()=>{if(tvOn)act.tv();openWork(Math.max(0,VIDEOS.findIndex(v=>v.length)))};layer.append(watch);hots.push({el:watch,r:0,p:new THREE.Vector3(2.4,.45,-.15),when:()=>tvOn});
 function mark(){hots.forEach(h=>{v3.copy(h.p).project(C);const seen=inside&&h.r===room&&(!h.when||h.when())&&v3.z<1&&Math.abs(v3.x)<.95&&Math.abs(v3.y)<.95;h.el.hidden=!seen;if(seen){h.el.style.left=(v3.x+1)*50+'%';h.el.style.top=(1-v3.y)*50+'%'}})}
@@ -599,7 +692,7 @@ let room=0;const hero=document.querySelector('.hero'),press=(q,el)=>document.que
 const on=(q,f)=>document.querySelectorAll(q).forEach(el=>el.onclick=()=>f(el));
 const rims=S.children.filter(o=>o.isPointLight),show=()=>{H.visible=!inside;G.forEach((g,i)=>g.visible=inside&&i===room);rims.forEach(r=>r.visible=!inside);quiet();
 
- const night=inside&&room===2;S.children[0].intensity=night?.35:.75;L.intensity=night?.2:inside?.45:.8;C.fov=inside?75:50;layer.hidden=!inside;C.updateProjectionMatrix();S.children[0].groundColor.set(inside?0x8a8076:0x554477)};
+ const night=inside&&room===2;S.children[0].intensity=night?.35:.75;L.intensity=night?.2:inside?.45:.8;window.roomFov=()=>!inside?50:Math.min(95,Math.max(75,2*Math.atan(Math.tan(.6)/C.aspect)*180/Math.PI));C.fov=roomFov();layer.hidden=!inside;C.updateProjectionMatrix();S.children[0].groundColor.set(inside?0x8a8076:0x554477)};
 on('#wear',el=>{inside=!inside;show();['rooms','tiles','walls'].forEach(i=>$(i).hidden=!inside);document.querySelector('.copy').hidden=inside;hero.classList.toggle('in',inside);yaw=-.5;pitch=.12;if(inside)face();touched=false;el.textContent=inside?"Take off the headset":"Put on the headset"});
 on('#rooms button',el=>{room=+el.dataset.r;press('#rooms button',el);face();show()});
 on('#tiles button',el=>{fm.map=tx(+el.dataset.t);press('#tiles button',el)});
@@ -616,8 +709,8 @@ cv.onpointerup=e=>{drag=null;if(!inside||Math.hypot(e.clientX-start[0],e.clientY
 cv.addEventListener('pointermove',e=>{if(!inside||drag){cv.style.cursor='grab';return}const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},C);const h=ray.intersectObjects(G[room].children,true)[0];cv.style.cursor=h&&h.object.userData.act?'pointer':'grab'});
 cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.006;pitch+=(e.clientY-drag[1])*.004;
  pitch=Math.max(-.7,Math.min(.7,pitch));drag=[e.clientX,e.clientY]};
-const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;wide=w>800;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};
-addEventListener('resize',size);size();
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;wide=w>800&&w/h>1.25;R.setSize(w,h);C.aspect=w/h;if(window.roomFov)C.fov=roomFov();C.updateProjectionMatrix()};
+addEventListener('resize',size);size();if(window.ResizeObserver)new ResizeObserver(size).observe(stage);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 R.setAnimationLoop(t=>{const m=still?0:t/1000;
  if(inside){C.position.set(0,1.6,2.4);C.rotation.set(pitch,yaw,0,'YXZ');
@@ -652,8 +745,9 @@ if(on(5,1))put('<path d="M6 28a14 14 0 0 1 28 0z" fill="#ffc20e"/><path d="M3 28
 if(moon('fitr')||moon('azha'))put('<path d="M26 4a17 17 0 1 0 10 28A15 15 0 0 1 26 4z" fill="#ffd66b"/><path d="M32 12l2 4 4 1-4 2-2 4-1-4-4-2 4-1z" fill="#fff"/>',side);
 if(near(shift(-2)))put('<path d="M17 4h6v9h9v6h-9v19h-6V19H8v-6h9z" fill="#fff"/>',side);
 if(near(shift(1)))put('<ellipse cx="20" cy="22" rx="12" ry="16" fill="#f4a9b8"/><path d="M9 19l5 4 6-4 6 4 5-4" stroke="#fff" stroke-width="3" fill="none"/>',side);
+if(on(2,14))put('<path d="M20 36C-4 20 6 2 20 12C34 2 44 20 20 36z" fill="#ff3b6b"/>',side);
 if(moon('diwali'))put('<path d="M5 24h30q-4 13-15 13T5 24z" fill="#c9702f"/><path d="M20 4q9 12 0 19q-9-7 0-19z" fill="#ffd21f"/>',side);
-const title=[[near(shift(-2)),'Blessed Good Friday'],[near(shift(1)),'Happy Easter'],[moon('fitr'),'Eid Mubarak'],[moon('azha'),'Eid Mubarak'],[moon('diwali'),'Happy Diwali'],[on(5,1),'Happy Labour Day'],[on(6,1),'Happy Madaraka Day'],[on(10,10),'Happy Mazingira Day'],[on(10,20),'Happy Mashujaa Day'],[on(12,12),'Happy Jamhuri Day'],[(mo===12&&d===31)||(mo===1&&d<=7),'Happy New Year'],[mo===12,'Merry Christmas']].find(x=>x[0]);
+const title=[[near(shift(-2)),'Blessed Good Friday'],[near(shift(1)),'Happy Easter'],[moon('fitr'),'Eid Mubarak'],[moon('azha'),'Eid Mubarak'],[moon('diwali'),'Happy Diwali'],[on(5,1),'Happy Labour Day'],[on(6,1),'Happy Madaraka Day'],[on(10,10),'Happy Mazingira Day'],[on(10,20),'Happy Mashujaa Day'],[on(12,12),'Happy Jamhuri Day'],[(mo===12&&d===31)||(mo===1&&d<=7),'Happy New Year'],[on(2,14),"Happy Valentine's Day"],[mo===12,'Merry Christmas']].find(x=>x[0]);
 const art=[...row.children].map(e=>e.innerHTML);
 if(title&&title[1]==='Merry Christmas')art.push('<svg viewBox="0 0 40 40" width="100%"><path d="M20 2l11 14h-5l10 13H4l10-13H9z" fill="#22a45a"/><path d="M17 29h6v8h-6z" fill="#8a5a36"/><circle cx="17" cy="17" r="2" fill="#ff4d6d"/><circle cx="24" cy="24" r="2" fill="#ffd21f"/></svg>','<svg viewBox="0 0 40 40" width="100%"><rect x="5" y="14" width="30" height="23" rx="2" fill="#5000ff"/><path d="M17 14h6v23h-6z" fill="#ff5c00"/><path d="M20 14q-14-14-10 0zM20 14q14-14 10 0z" fill="#ff5c00"/></svg>');
 let armed=true,ty=0,ac2;
@@ -663,12 +757,37 @@ const smile='<svg viewBox="0 0 40 40" width="100%"><circle cx="20" cy="20" r="18
 function hiss(){try{const n=ac2.sampleRate*2,b=ac2.createBuffer(1,n,ac2.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const o=ac2.createBufferSource(),v=ac2.createGain();o.buffer=b;v.gain.value=.05;o.connect(v).connect(ac2.destination);o.start()}catch(e){}}
 function ding(){try{ac2=ac2||new AudioContext();ac2.resume();const n=ac2.currentTime;[196,247,370].forEach(f=>{const o=ac2.createOscillator(),v=ac2.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.001,n);v.gain.exponentialRampToValueAtTime(.16,n+.01);v.gain.exponentialRampToValueAtTime(.001,n+.7);o.connect(v).connect(ac2.destination);o.start(n);o.stop(n+.75)})}catch(e){}}
 function party(){if(!armed||document.querySelector('dialog[open]')||innerHeight+scrollY<document.documentElement.scrollHeight-4)return;armed=false;
- const o=document.createElement('div');o.id='err';o.setAttribute('role','alertdialog');o.setAttribute('aria-label','Notification');
- o.innerHTML='<div class="tb"><span>Ars_Loca.exe</span><b>×</b></div><div class="bd"><span class="ic"></span><p></p></div><button type="button">OK</button>';
- o.querySelector('.ic').innerHTML=title?art[0]:smile;
- o.querySelector('p').textContent=(title?title[1]:'Have a good day')+' from Ars Loca';
- let done=false;const close=()=>{if(done)return;done=true;o.remove();if(location.hash)history.replaceState(null,'',location.pathname);dispatchEvent(new HashChangeEvent('hashchange'));scrollTo({top:0,behavior:'instant'})};
- o.querySelector('button').onclick=o.querySelector('b').onclick=close;document.body.append(o);ding();setTimeout(close,5000)}
+ if(!title)return;
+ const name=title[1],o=document.createElement('div');o.id='show';o.setAttribute('role','status');o.innerHTML='<canvas></canvas>';o.setAttribute('aria-label','Holiday animation');document.body.append(o);
+ const cv=o.firstChild,x=cv.getContext('2d'),W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2),R=Math.random,S=Math.min(1,W/800)*.55+.45;cv.width=W*dpr;cv.height=H*dpr;x.scale(dpr,dpr);
+ const kind=/Christmas/.test(name)?'xmas':/New Year/.test(name)?'fire':/Valentine/.test(name)?'love':/Jamhuri|Madaraka|Mashujaa/.test(name)?'flag':/Eid/.test(name)?'eid':/Easter/.test(name)?'egg':/Diwali/.test(name)?'fire':/Mazingira/.test(name)?'leaf':'ball';
+ // shaded shapes give the 3D look
+ const shade=(cx,cy,r,a,b)=>{const g=x.createRadialGradient(cx-r*.35,cy-r*.4,r*.05,cx,cy,r);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+ const ball=(cx,cy,rx,ry,a,b)=>{x.fillStyle=shade(cx,cy,Math.max(rx,ry),a,b);x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill()};
+ const line=(col,w,...p)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()};
+ const heart=(cx,cy,r)=>{x.fillStyle=shade(cx,cy,r*1.3,'#ffb3c6','#c4002f');x.beginPath();x.moveTo(cx,cy+r);x.bezierCurveTo(cx-r*1.7,cy-r*.1,cx-r*.8,cy-r*1.3,cx,cy-r*.45);x.bezierCurveTo(cx+r*.8,cy-r*1.3,cx+r*1.7,cy-r*.1,cx,cy+r);x.fill()};
+ const deer=(dx,dy,t,nose)=>{const k=Math.sin(t*9+dx/40)*9;[[-18,k],[-6,-k],[12,k],[22,-k]].forEach(([l,s])=>line('#6b4226',5,dx+l,dy+8,dx+l+s,dy+34));ball(dx,dy,30,16,'#d9a06b','#7a4a26');line('#a8703f',11,dx+20,dy-5,dx+32,dy-24);ball(dx+38,dy-28,13,10,'#d9a06b','#7a4a26');line('#f1d7a8',3,dx+34,dy-37,dx+26,dy-54,dx+18,dy-55);line('#f1d7a8',3,dx+30,dy-47,dx+36,dy-58);ball(dx+50,dy-27,4,4,nose?'#ffb0a0':'#777',nose?'#d60000':'#111')};
+ const sleigh=(sx,sy,t)=>{line('#e2b04a',4,sx-55,sy+34,sx+40,sy+34,sx+52,sy+22);ball(sx-38,sy-18,22,20,'#c79a6b','#6e4a30');ball(sx,sy-22,20,24,'#ff6b6b','#a80010');ball(sx+3,sy-50,12,12,'#ffd9bd','#d99a78');ball(sx+5,sy-42,12,10,'#fff','#cfd6dd');x.fillStyle=shade(sx,sy-66,22,'#ff6b6b','#a80010');x.beginPath();x.moveTo(sx-10,sy-57);x.lineTo(sx+15,sy-57);x.lineTo(sx-16,sy-76);x.fill();ball(sx-16,sy-76,5,5,'#fff','#cfd6dd');
+  x.fillStyle=shade(sx,sy+4,60,'#ff5a4a','#8b0010');x.beginPath();x.moveTo(sx-58,sy-16);x.quadraticCurveTo(sx-52,sy+30,sx,sy+28);x.quadraticCurveTo(sx+44,sy+26,sx+48,sy-6);x.quadraticCurveTo(sx+20,sy+6,sx-14,sy-4);x.quadraticCurveTo(sx-34,sy-8,sx-58,sy-16);x.fill()};
+ const flag=(t)=>{const fw=Math.min(W*.72,520),fh=fw*.62,l=(W-fw)/2,top=H*.2;line('#bbb',8,l-4,top-20,l-4,top+fh+H*.2);ball(l-4,top-24,9,9,'#ffe9a0','#a87b1a');
+  for(let i=0;i<fw;i+=3){const u=i/fw,dy=Math.sin(u*9-t*7)*16*u,lit=Math.cos(u*9-t*7);[['#111',0,.3],['#fff',.3,.35],['#bb0000',.35,.65],['#fff',.65,.7],['#006600',.7,1]].forEach(([c,a,b])=>{x.fillStyle=c;x.fillRect(l+i,top+dy+a*fh,4,(b-a)*fh+1)});x.fillStyle=lit>0?`rgba(255,255,255,${lit*.18*u})`:`rgba(0,0,0,${-lit*.35*u})`;x.fillRect(l+i,top+dy,3,fh)}
+  const cx=l+fw/2,cy=top+fh/2+Math.sin(4.5-t*7)*8;line('#eee',5,cx-fh*.28,cy-fh*.34,cx+fh*.28,cy+fh*.34);line('#eee',5,cx+fh*.28,cy-fh*.34,cx-fh*.28,cy+fh*.34);ball(cx,cy,fh*.14,fh*.34,'#e03030','#7a0000');line('#fff',3,cx,cy-fh*.22,cx,cy+fh*.22)};
+ const bits=Array.from({length:kind==='xmas'?160:44},()=>({x:R()*W,y:R()*H,r:(10+R()*24)*S,v:40+R()*90,d:R()*3.4,h:R()*360}));
+ const booms=Array.from({length:11},(_,i)=>({x:W*(.12+R()*.76),y:H*(.12+R()*.5),at:i*.38,h:R()*360}));
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=Date.now();
+ (function draw(){if(!o.isConnected)return;const t=still?2:(Date.now()-t0)/1000;x.clearRect(0,0,W,H);
+  if(kind==='xmas'){bits.forEach(p=>ball((p.x+Math.sin(t+p.h)*18)%W,(p.y+t*p.v*.7)%H,p.r*.13,p.r*.13,'#fff','#bcd8f5'));
+   x.save();x.translate(-330*S+(W+660*S)*t/4.6,H*.3+Math.sin(t*2.4)*18);x.scale(S,S);line('#e2b04a',2,-150,0,90,-6,270,-10);sleigh(-170,0,t);[0,95,190].forEach((d,i)=>deer(d,Math.sin(t*5+i)*7-4,t,i===2));x.restore()}
+  else if(kind==='fire')booms.forEach(b=>{const a=t-b.at;if(a<0)return;if(a<.35){ball(b.x,H-(H-b.y)*a/.35,4,8,'#fff','#ffb300');return}const e=a-.35;if(e>1.5)return;x.globalAlpha=1-e/1.5;for(let i=0;i<56;i++){const ang=i*.45,sp=(i%2?120:200)*S*(1-Math.exp(-e*3)),px=b.x+Math.cos(ang)*sp,py=b.y+Math.sin(ang)*sp+e*e*40;ball(px,py,4*S+1,4*S+1,'#fff',`hsl(${b.h+(i%2)*40},100%,55%)`)}x.globalAlpha=1});
+  else if(kind==='flag')flag(t);
+  else if(kind==='love')bits.forEach(p=>{const a=t-p.d;if(a<0||a>1.6)return;const s=p.r*(1+a)*Math.min(1,a*5);if(a<1.3)heart(p.x,p.y-a*40,s);else for(let i=0;i<8;i++)heart(p.x+Math.cos(i*.8)*(a-1.3)*190,p.y-52+Math.sin(i*.8)*(a-1.3)*190,s*.18)});
+  else bits.forEach(p=>{const y=H+60-((t*p.v*2.4+p.y)%(H+120)),px=p.x+Math.sin(t*2+p.h)*20,r=p.r;
+   if(kind==='egg'){ball(px,y,r*.75,r,'#fff',`hsl(${p.h},70%,62%)`);line('#fff',3,px-r*.7,y,px,y-r*.25,px+r*.7,y)}
+   else if(kind==='eid'){x.fillStyle=shade(px,y,r,'#fff3b0','#d99a00');x.beginPath();x.arc(px,y,r,.6,5.7);x.arc(px+r*.45,y,r*.72,5.35,.95,true);x.fill()}
+   else if(kind==='leaf'){x.save();x.translate(px,y);x.rotate(t+p.h);ball(0,0,r,r*.45,'#c8f7a0','#1f7a33');line('#1f5c28',2,-r,0,r,0);x.restore()}
+   else ball(px,y,r,r,'#fff',`hsl(${p.h},85%,55%)`)});
+  requestAnimationFrame(draw)})();
+ setTimeout(()=>{o.remove();if(location.hash)history.replaceState(null,'',location.pathname);dispatchEvent(new HashChangeEvent('hashchange'));scrollTo({top:0,behavior:'instant'})},5000)}
 addEventListener('wheel',e=>{if(e.deltaY>0)party()},{passive:true});
 addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
 addEventListener('touchmove',e=>{if(ty-e.touches[0].clientY>30)party()},{passive:true});
@@ -718,6 +837,11 @@ async function upload(files){const project=SITE.projects[work].name;
   msg.textContent='Uploading '+f.name+' …';
   try{const a=await assets.upload(f);await db.doc('footage/'+a.id).set({project,url:'/_blob/'+a.id,at:Date.now()});msg.textContent='Added to '+project+'.'}
   catch(e){msg.textContent='Upload failed: '+(e.message||e)}}}
+const up=document.createElement('dialog');up.id='upl';up.innerHTML='<h3>Upload footage</h3><label>Project<select></select></label><label>Video<input type="file" accept="video/*" multiple></label><button type="button">Cancel</button>';document.body.append(up);
+const sel=up.querySelector('select'),pick=up.querySelector('input');SITE.projects.forEach((p,i)=>sel.add(new Option(p.name,i)));up.querySelector('button').onclick=()=>up.close();
+pick.onchange=()=>{const list=[...pick.files],i=+sel.value;pick.value='';up.close();openWork(i);upload(list)};
+let tap=0;addEventListener('keydown',e=>{if((e.key!=='+'&&e.key!=='=')||e.repeat||up.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(Date.now()-tap>800){tap=Date.now();return}tap=0;if(pop.open){sel.value=work;pop.close()}up.showModal()});
 const files=e=>[...e.dataTransfer.types].includes('Files');
 addEventListener('dragover',e=>{if(!files(e))return;e.preventDefault();if(pop.open)pop.classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)pop.classList.remove('over')});
@@ -766,11 +890,23 @@ addEventListener('keydown',async e=>{if(!onPage()||form.open||(e.key!=='Delete'&
 <script>
 // "Send CV / portfolio": let the applicant pick their email, then open a ready-addressed message
 (()=>{const d=document.getElementById('mailpick'),e=encodeURIComponent;
-document.getElementById('jobs').addEventListener('click',ev=>{const a=ev.target.closest('a.btn');if(!a||!a.href.startsWith('mailto:'))return;ev.preventDefault();
- const title=a.closest('.card').querySelector('h3').textContent,to=decodeURIComponent(a.href.slice(7).split('?')[0]),su=e('Application: '+title),body=e('Hello Ars Loca,\n\nPlease find my CV / portfolio attached.\n');
+document.addEventListener('click',ev=>{const a=ev.target.closest('a');if(!a||a.closest('#mailpick')||!a.href.startsWith('mailto:'))return;ev.preventDefault();
+ const job=a.closest('#jobs .card'),[addr,query]=a.href.slice(7).split('?'),p=new URLSearchParams(query||''),to=decodeURIComponent(addr);
+ const su=e(job?'Application: '+job.querySelector('h3').textContent:p.get('subject')||'Hello Ars Loca'),body=e(job?'Hello Ars Loca,\n\nPlease find my CV / portfolio attached.\n':p.get('body')||'');
+ document.querySelector('#mailpick p').hidden=!job;
  const urls={gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${su}&body=${body}`,outlook:`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${su}&body=${body}`,yahoo:`https://compose.mail.yahoo.com/?to=${e(to)}&subject=${su}&body=${body}`,app:`mailto:${to}?subject=${su}&body=${body}`};
  d.querySelectorAll('[data-m]').forEach(l=>{l.href=urls[l.dataset.m];l.target='_blank';l.rel='noopener';l.onclick=()=>setTimeout(()=>d.close())});d.showModal()});
 document.getElementById('mclose').onclick=()=>d.close()})();
+</script>
+<script>
+// header menu and headset controls
+(()=>{const h=document.querySelector('header'),m=document.createElement('button');m.id='menu';m.type='button';m.textContent='☰';m.setAttribute('aria-label','Menu');m.setAttribute('aria-expanded','false');h.append(m);
+const set=o=>{h.classList.toggle('open',o);m.setAttribute('aria-expanded',o)};m.onclick=()=>set(!h.classList.contains('open'));h.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>set(false)));
+const s=document.getElementById('stage');s.append(document.getElementById('hint'),document.getElementById('wear'));
+document.querySelector('#why .chips').addEventListener('click',()=>{});
+// if a hosted clip fails, try the file in the videos folder
+document.addEventListener('error',e=>{const v=e.target;if(v.tagName!=='VIDEO'||typeof CLIPS==='undefined')return;const k=Object.keys(CLIPS).find(k=>v.getAttribute('src')===CLIPS[k]);if(k){v.onerror=null;v.src=k}},true);
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault())})();
 </script>
 </body>
 </html>
