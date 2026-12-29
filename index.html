@@ -190,6 +190,29 @@ button:not(#err button):not(#cal button):not(#x):not(#tiles button):active,.btn:
 #mailpick{width:min(92vw,380px);text-align:center}#mlinks{display:grid;gap:10px;margin:16px 0}#mailpick p{margin-bottom:12px}
 footer{padding-bottom:12px!important}
 .foot{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px;margin-top:24px}.foot p{margin:0!important;text-align:center}.foot .sig{margin:0}
+/* layout: one centred 1160px column on every screen */
+:root{--side:max(20px,5vw,calc((100% - 1160px)/2))}
+body>section:not(.hero),body>footer,header{padding-left:var(--side)!important;padding-right:var(--side)!important}
+body>section:not(.hero){padding-top:clamp(44px,6vw,80px);padding-bottom:clamp(44px,6vw,80px)}
+.copy,.bar{left:var(--side)!important;right:var(--side)!important}
+header{flex-wrap:wrap;row-gap:6px}nav{gap:clamp(12px,2vw,24px)}
+img,video{max-width:100%}h1,h2,h3,p{overflow-wrap:break-word}
+#why{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;column-gap:clamp(32px,5vw,72px)}
+#why .intro,#why #reason{max-width:none!important;min-height:0!important;margin:0 0 24px!important}
+#why #reason{padding:24px;background:#0000002e;border-radius:8px}
+@media(min-width:860px){#why{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr}
+ #why h2{grid-column:1/-1}#why .intro{grid-column:1;grid-row:2/4;font-size:1.25rem!important;line-height:1.6}
+ #why .chips{grid-column:2;grid-row:2}#why #reason{grid-column:2;grid-row:3;align-self:start;min-height:11em!important}}
+#work .grid{grid-template-columns:repeat(1,minmax(0,1fr))}
+#news,#jobs{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+@media(min-width:560px){#work .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){#work .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#book>*{width:100%;max-width:760px;margin-left:auto;margin-right:auto}#book>button{display:block;width:fit-content}#book h2{text-align:center}
+#calbox{justify-self:center;width:100%;max-width:340px}#out{justify-content:center}
+#contact{text-align:center}.social{justify-content:center}.foot{text-align:center}
+@media(max-width:600px){header{justify-content:center}nav{justify-content:center;font-size:.85rem}.fields{grid-template-columns:minmax(0,1fr)}
+ .hero{min-height:640px}.hero h1{font-size:2.1rem}.bar button{padding:9px 14px}}
+@media(max-height:500px) and (orientation:landscape){.hero{min-height:520px}.hero h1{font-size:1.8rem}}
 </style>
 </head>
 <body>
