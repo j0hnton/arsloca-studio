@@ -111,7 +111,7 @@ function uploadForm(index, dropped) {
         o.remove(); row.remove(); paint(); note(''); toast(project.name + ' deleted');
       } catch (e) { x.disabled = false; note(e.message) }
     };
-    row.append(x);
+    row.append(pencil(project, false), x);
   });
   paint();
 }
@@ -128,7 +128,8 @@ function confirmRemove(what, run) {
 }
 
 const css = document.createElement('style');
-css.textContent = `#own .row span.name{padding:8px 12px}#own #list[hidden]{display:none}
+css.textContent = `#own .row .ed{border:0!important;font-size:1.1rem!important;min-width:44px}#own .row span.name{flex:1}
+#own .row span.name{padding:8px 12px}#own #list[hidden]{display:none}
 .saved{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;border-left:6px solid #ff5c00;border-radius:6px;padding:14px 22px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px #0006;animation:savedin .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes savedin{from{opacity:0;margin-bottom:-30px}}.card.new{outline:4px solid #ff5c00;animation:savedin .6s}
 #own .ok.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}@keyframes spin{to{transform:rotate(360deg)}}
@@ -171,7 +172,11 @@ function portfolioForm() {
     PORT.push({ name, text, link, videos: files.map(f => URL.createObjectURL(f)) });
     d.close(); toast(name + ' added to Portfolio'); renderPortfolio(); flash($('#folio .card:last-child'));
   });
-  const list = $('#list', d); list.hidden = !PORT.length;
+  const list = $('#list', d); list.hidden = false;
+  SITE.projects.filter(p => !p.gone).forEach(p => {
+    const row = document.createElement('div'), label = document.createElement('span');
+    row.className = 'row'; label.className = 'name'; label.textContent = p.name; row.append(label, pencil(p, false)); list.append(row);
+  });
   PORT.forEach(p => {
     const row = document.createElement('div'), label = document.createElement('span'), x = document.createElement('button');
     row.className = 'row'; label.className = 'name'; label.textContent = p.name; x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + p.name);
@@ -183,26 +188,28 @@ function portfolioForm() {
         PORT.splice(PORT.indexOf(p), 1); row.remove(); renderPortfolio(); toast(p.name + ' deleted');
       } catch (e) { x.disabled = false; note(e.message) }
     };
-    row.append(label, x); list.append(row);
+    row.append(label, pencil(p, true), x); list.append(row);
   });
 }
-// Edit description: shown in an open project, only where your key is saved
-const editBtn = $('#edit');
-new MutationObserver(() => { editBtn.hidden = !store.get() }).observe($('#pop'), { attributes: true, attributeFilter: ['open'] });
-editBtn.onclick = () => unlocked(() => {
-  const port = work === 'port', item = port ? window.portItem : SITE.projects[work], i = work;
+// Edit description: opened with the pencil in the + + and + + + menus
+function editForm(item, port) {
   show('Edit description', '<label><span class="who"></span><textarea id="et" rows="7"></textarea></label>', 'Save changes', async () => {
     const text = $('#et', d).value.trim();
     await change(c => {
       if (port) c.portfolio = (c.portfolio || []).map(q => q.name === item.name ? { ...q, text } : q);
       else c.texts = { ...(c.texts || {}), [item.name]: text };
     }, 'Edit description: ' + item.name);
-    item.text = text; $('#pd').textContent = text;
-    if (!port) $('p', document.querySelectorAll('#work .card')[i]).textContent = text;
-    d.close(); editBtn.textContent = 'Saved ✓'; setTimeout(() => editBtn.textContent = 'Edit description', 2500);
+    item.text = text;
+    if (!port) $('p', document.querySelectorAll('#work .card')[SITE.projects.indexOf(item)]).textContent = text;
+    d.close(); toast('Description updated');
   });
   $('.who', d).textContent = item.name; $('#et', d).value = item.text || '';
-});
+}
+function pencil(item, port) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ed'; b.textContent = '✎'; b.setAttribute('aria-label', 'Edit description of ' + item.name);
+  b.onclick = () => editForm(item, port); return b;
+}
 let plus = 0, taps = 0, caps = 0, count = 0, del = 0;
 const mac = /Mac|iPad/.test(navigator.platform);
 function capsPress() {
