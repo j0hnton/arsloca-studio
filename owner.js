@@ -75,7 +75,7 @@ function uploadForm(index, dropped) {
     if (!fresh && !files.length) throw new Error('Choose a video.');
     const urls = await upload(name, files);
     await change(c => {
-      if (fresh) c.projects.push({ name, text });
+      if (fresh) { c.projects.push({ name, text }); if (c.texts) delete c.texts[name] }
       c.videos[name] = [...(c.videos[name] || []), ...urls];
     }, 'Update selected work: ' + name);
     const i = fresh ? liveProject(name, text) : +sel.value;
@@ -186,6 +186,23 @@ function portfolioForm() {
     row.append(label, x); list.append(row);
   });
 }
+// Edit description: shown in an open project, only where your key is saved
+const editBtn = $('#edit');
+new MutationObserver(() => { editBtn.hidden = !store.get() }).observe($('#pop'), { attributes: true, attributeFilter: ['open'] });
+editBtn.onclick = () => unlocked(() => {
+  const port = work === 'port', item = port ? window.portItem : SITE.projects[work], i = work;
+  show('Edit description', '<label><span class="who"></span><textarea id="et" rows="7"></textarea></label>', 'Save changes', async () => {
+    const text = $('#et', d).value.trim();
+    await change(c => {
+      if (port) c.portfolio = (c.portfolio || []).map(q => q.name === item.name ? { ...q, text } : q);
+      else c.texts = { ...(c.texts || {}), [item.name]: text };
+    }, 'Edit description: ' + item.name);
+    item.text = text; $('#pd').textContent = text;
+    if (!port) $('p', document.querySelectorAll('#work .card')[i]).textContent = text;
+    d.close(); editBtn.textContent = 'Saved ✓'; setTimeout(() => editBtn.textContent = 'Edit description', 2500);
+  });
+  $('.who', d).textContent = item.name; $('#et', d).value = item.text || '';
+});
 let plus = 0, taps = 0, caps = 0, count = 0, del = 0;
 const mac = /Mac|iPad/.test(navigator.platform);
 function capsPress() {

@@ -314,6 +314,9 @@ header nav a[href="#portfolio"]{display:inline!important}
 #pop #pv.phone:has(video){background:#000!important;border-color:#000}
 @media(max-width:699px){#pop #pv.phone:has(video){height:auto!important;aspect-ratio:auto!important;border:0;display:block}
  #pop #pv video{display:block;width:100%;height:auto;max-height:72svh;margin:0 auto}}
+#folio .card h3{padding:0}#edit[hidden]{display:none}
+#folio .card .phone::after{content:"";position:absolute;inset:0;z-index:2;border-radius:12px;padding:4px;background:linear-gradient(110deg,#0000 35%,#fff 46%,#ff5c00 54%,#0000 65%) 0 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:sweep 2.6s linear infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#folio .card .phone::after{animation:none;background:#ff5c00}}
 </style>
 </head>
 <body>
@@ -353,7 +356,7 @@ header nav a[href="#portfolio"]{display:inline!important}
 <div id="out" aria-live="polite"></div>
 </section>
 
-<dialog id="pop"><button id="x" aria-label="Close">×</button><h3 id="pt" style="margin-top:20px"></h3><div class="body"><div id="player"><div class="phone" id="pv"></div><div id="nav"><button id="prev" aria-label="Previous video">‹</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next video">›</button></div><button id="big" aria-pressed="false">Enlarge</button><button type="button" id="fs">Full screen</button></div><div><p id="pd"></p><a class="more" id="pm" href="#social">See more</a></div></div></dialog>
+<dialog id="pop"><button id="x" aria-label="Close">×</button><h3 id="pt" style="margin-top:20px"></h3><div class="body"><div id="player"><div class="phone" id="pv"></div><div id="nav"><button id="prev" aria-label="Previous video">‹</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next video">›</button></div><button id="big" aria-pressed="false">Enlarge</button><button type="button" id="fs">Full screen</button></div><div><p id="pd" style="white-space:pre-line"></p><button type="button" id="edit" class="btn" hidden>Edit description</button><a class="more" id="pm" href="#social">See more</a></div></div></dialog>
 <section id="portfolio" class="page"><h2>“Portfolio”</h2><div id="folio" class="grid"></div></section>
 <section id="careers" class="page"><h2>“Careers”</h2><div id="jobs" class="grid"></div>
 <div id="nojobs"><p>No offers currently.</p><div id="fly" aria-hidden="true"><svg viewBox="0 0 40 30" width="34"><ellipse class="wing" cx="14" cy="9" rx="10" ry="6" fill="#bfe6ff" opacity=".85"/><ellipse class="wing" cx="27" cy="9" rx="10" ry="6" fill="#bfe6ff" opacity=".85"/><ellipse cx="20" cy="18" rx="6" ry="9" fill="#333"/><circle cx="17" cy="9" r="3" fill="#b00"/><circle cx="23" cy="9" r="3" fill="#b00"/></svg></div></div></section>
@@ -408,7 +411,7 @@ const SITE={
 /* ======================= END OF EDIT AREA ========================= */
 // added from the website with the owner shortcuts (content.js)
 (()=>{const C=window.CONTENT||{};SITE.projects=SITE.projects.filter(p=>!(C.deleted||[]).includes(p.name));(C.projects||[]).forEach(p=>SITE.projects.push({name:p.name,text:p.text,videos:[]}));
-SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]))})();
+SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]));SITE.projects.forEach(p=>{const t=(C.texts||{})[p.name];if(t!==undefined)p.text=t})})();
 
 // Footage found by name: videos/design-forty-1.mp4, -2, -3 ... (only for projects with no videos listed)
 SITE.projects.forEach((p,i)=>{const listed=p.videos.length;const slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -890,21 +893,20 @@ const linkThumb=(url,box)=>{const put=src=>{const i=new Image();i.alt='';i.onloa
  const api=/vimeo\.com/.test(url)?'https://vimeo.com/api/oembed.json?url=':/tiktok\.com/.test(url)?'https://www.tiktok.com/oembed?url=':'';
  if(api)fetch(api+encodeURIComponent(url)).then(r=>r.json()).then(j=>j.thumbnail_url&&put(j.thumbnail_url)).catch(()=>{})};
 window.renderPortfolio=()=>{const grid=document.getElementById('folio');grid.innerHTML='';
- const card=(name,text,video,link,open)=>{const c=document.createElement('article');c.className='card';c.innerHTML='<div class="phone"></div><div class="txt"><h3></h3><p></p></div>';
-  c.querySelector('h3').textContent=name;c.querySelector('p').textContent=text||'';const box=c.firstChild,web=/^https?:\/\//i.test(link||'');
+ const card=(name,video,link,go)=>{const c=document.createElement('article');c.className='card';c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Open '+name);c.innerHTML='<div class="phone"></div><h3></h3>';
+  c.querySelector('h3').textContent=name;const box=c.firstChild;
   if(video){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=video+(video.startsWith('blob:')?'':'#t=1');box.append(v)}
-  else if(web){box.innerHTML='<span class="play">▶</span>';linkThumb(link,box)}else box.textContent='Footage coming soon';
-  const go=open||(web?()=>window.open(link,'_blank','noopener'):null);
-  if(go){c.tabIndex=0;c.setAttribute('role','button');c.onclick=e=>{if(!e.target.closest('a'))go()};c.onkeydown=e=>{if(e.key==='Enter')go()}}
-  if(video&&web){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Watch online';c.lastChild.append(a)}
-  grid.append(c)};
- SITE.projects.forEach((p,i)=>{if(!p.gone)card(p.name,p.text,VIDEOS[i][0],'',()=>openWork(i))});
- PORT.forEach(p=>{const list=p.videos||[];card(p.name,p.text,list[0],p.link,list.length?()=>{VIDEOS.port=list.slice();work='port';clip=0;
-  document.getElementById('pt').textContent=p.name;document.getElementById('pd').textContent=p.text||'';enlarge(false);show9();pop.showModal()}:null)})};
+  else if(link){box.innerHTML='<span class="play">▶</span>';linkThumb(link,box)}else box.textContent='Footage coming soon';
+  c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};grid.append(c)};
+ SITE.projects.forEach((p,i)=>{if(!p.gone)card(p.name,VIDEOS[i][0],'',()=>openWork(i))});
+ PORT.forEach(p=>{const list=p.videos||[],web=/^https?:\/\//i.test(p.link||'')?p.link:'';card(p.name,list[0],web,()=>{VIDEOS.port=list.slice();work='port';clip=0;window.portItem=p;
+  document.getElementById('pt').textContent=p.name;document.getElementById('pd').textContent=p.text||'';enlarge(false);show9();
+  if(web){const a=document.createElement('a');a.href=web;a.target='_blank';a.rel='noopener';a.className='btn fill';a.textContent='Watch video';const pv=document.getElementById('pv');if(list.length)document.getElementById('pd').append(document.createElement('br'),a);else pv.replaceChildren(a)}
+  pop.showModal()})})};
 addEventListener('hashchange',()=>{if(location.hash==='#portfolio')renderPortfolio()});if(location.hash==='#portfolio')renderPortfolio();
 document.getElementById('fs').onclick=()=>{const v=document.querySelector('#pv video');if(!v)return;v.play().catch(()=>{});
  if(v.requestFullscreen)v.requestFullscreen().catch(()=>v.webkitEnterFullscreen&&v.webkitEnterFullscreen());else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
 </script>
-<script src="owner.js?v=6"></script>
+<script src="owner.js?v=7"></script>
 </body>
 </html>
