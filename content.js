@@ -16,6 +16,11 @@ window.CONTENT={
    "videos/john-s-private-repo-u1798591284376.mp4"
   ]
  },
- "jobs": [],
+ "jobs": [
+  {
+   "title": "Accountant",
+   "description": "This is an accountant"
+  }
+ ],
  "hidden": []
 };
