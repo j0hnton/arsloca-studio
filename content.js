@@ -16,16 +16,11 @@ window.CONTENT={
    "videos/tries-x-u1798613885770.mp4"
   ]
  },
- "jobs": [
-  {
-   "title": "Accountant",
-   "description": "This is an accountant"
-  }
- ],
+ "jobs": [],
  "hidden": [],
  "deleted": [
   "John's Private Repo"
  ],
- "rev": 1798616074148,
+ "rev": 1798618644238,
  "portfolio": []
 };
