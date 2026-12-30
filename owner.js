@@ -1,0 +1,146 @@
+// Owner shortcuts. They only save with your GitHub key, which stays in your browser.
+//   + +  upload a video or add a project      Caps Lock x3 (Careers)  post a job
+//   drag a video onto a project               Delete x2  remove the open video, or the job under the mouse
+(() => {
+const REPO = 'j0hnton/arsloca-studio', KEY = 'arsloca-key';
+const $ = (q, r = document) => r.querySelector(q);
+const store = { get: () => { try { return localStorage.getItem(KEY) } catch (e) { return null } }, set: v => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY) } catch (e) {} } };
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+
+const d = document.createElement('dialog'); d.id = 'own'; document.body.append(d);
+const note = t => { const m = $('.msg', d); if (m) m.textContent = t };
+function show(title, body, label, submit) {
+  if (d.open) d.close();
+  d.innerHTML = `<h3>${title}</h3>${body}<p class="msg" role="status"></p><button type="button" class="btn fill ok">${label}</button> <button type="button" class="btn no">Close</button>`;
+  $('.no', d).onclick = () => d.close();
+  const ok = $('.ok', d);
+  ok.onclick = async () => { ok.disabled = true; try { await submit() } catch (e) { note(e.message) } ok.disabled = false };
+  d.showModal();
+}
+
+async function gh(path, opts = {}, key = store.get()) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, { cache: 'no-store', ...opts, headers: { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' } });
+  if (r.status === 401) { store.set(null); throw new Error('That key was not accepted. Close and try the shortcut again.') }
+  if (!r.ok) throw Object.assign(new Error(r.status === 403 || r.status === 404 ? `GitHub refused (${r.status}). Check the key has Contents: Read and write.` : 'GitHub error ' + r.status), { status: r.status });
+  return r.json();
+}
+function unlocked(next) {
+  if (store.get()) return next();
+  show('One-time setup', '<label>Paste your GitHub key<input type="password" id="ok-key" autocomplete="off"></label>', 'Save', async () => {
+    const k = $('#ok-key', d).value.trim(), info = await gh('', {}, k);
+    if (!info.permissions || !info.permissions.push) throw new Error('This key cannot change the website.');
+    store.set(k); d.close(); next();
+  });
+}
+
+// content.js holds everything added from the website
+const enc = s => btoa(Array.from(new TextEncoder().encode(s), b => String.fromCharCode(b)).join(''));
+const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+async function change(edit, message) {
+  const f = await gh('/contents/content.js'), t = dec(f.content);
+  const c = JSON.parse(t.slice(t.indexOf('=') + 1, t.lastIndexOf(';')));
+  edit(c);
+  await gh('/contents/content.js', { method: 'PUT', body: JSON.stringify({ message, sha: f.sha, content: enc('window.CONTENT=' + JSON.stringify(c, null, 1) + ';\n') }) });
+}
+const read = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(new Error('Could not read the file.')); r.readAsDataURL(file) });
+function check(files) {
+  for (const f of files) {
+    if (!/\.(mp4|webm)$/i.test(f.name)) throw new Error(f.name + ': please use an MP4.');
+    if (f.size > 25e6) throw new Error(f.name + ' is over 25 MB. Please compress it.');
+  }
+}
+async function upload(name, files) {
+  check(files);
+  const urls = [];
+  for (const f of files) {
+    const path = `videos/${slug(name)}-u${Date.now()}.${f.name.split('.').pop().toLowerCase()}`;
+    note(`Uploading ${f.name} … keep this page open.`);
+    await gh('/contents/' + path, { method: 'PUT', body: JSON.stringify({ message: 'Add footage for ' + name, content: await read(f) }) });
+    urls.push(path);
+  }
+  return urls;
+}
+const DONE = 'Saved. It will appear after a few minutes. Refresh the page then.';
+
+function uploadForm(index, dropped) {
+  const NEW = 'new';
+  show('Add to Selected Work', `<label>Project<select id="op"></select></label><div id="onew" hidden><label>Project name<input id="on" maxlength="60"></label><label>Description<textarea id="ot" rows="4"></textarea></label></div><label>Video${dropped ? ' (' + dropped.length + ' ready)' : ''}<input type="file" id="of" accept="video/mp4,video/webm" multiple></label>`, 'Upload', async () => {
+    const sel = $('#op', d), fresh = sel.value === NEW;
+    const name = fresh ? $('#on', d).value.trim() : SITE.projects[sel.value].name, text = fresh ? $('#ot', d).value.trim() : '';
+    const picked = [...$('#of', d).files], files = picked.length ? picked : dropped || [];
+    if (fresh && (!slug(name) || !text)) throw new Error('Add a name and a description.');
+    if (fresh && SITE.projects.some(p => p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
+    if (!fresh && !files.length) throw new Error('Choose a video.');
+    const urls = await upload(name, files);
+    await change(c => {
+      if (fresh) c.projects.push({ name, text });
+      c.videos[name] = [...(c.videos[name] || []), ...urls];
+    }, 'Update selected work: ' + name);
+    $('#of', d).value = ''; dropped = null; note(DONE);
+  });
+  const sel = $('#op', d);
+  SITE.projects.forEach((p, i) => sel.add(new Option(p.name, i)));
+  sel.add(new Option('＋ New project', NEW));
+  if (index >= 0) sel.value = index;
+  sel.onchange = () => $('#onew', d).hidden = sel.value !== NEW;
+}
+function jobForm() {
+  show('New opening', '<label>Job title<input id="jt" maxlength="80"></label><label>Description<textarea id="jd" rows="6"></textarea></label>', 'Post job', async () => {
+    const title = $('#jt', d).value.trim(), description = $('#jd', d).value.trim();
+    if (!title || !description) throw new Error('Add a title and a description.');
+    await change(c => c.jobs.push({ title, description }), 'Post job: ' + title);
+    $('#jt', d).value = $('#jd', d).value = ''; note(DONE);
+  });
+}
+function confirmRemove(what, run) {
+  show('Remove this ' + what + '?', '', 'Remove', async () => { await run(); note('Removed. The site updates in a few minutes.') });
+}
+
+let plus = 0, caps = 0, count = 0, del = 0;
+const mac = /Mac|iPad/.test(navigator.platform);
+function capsPress() {
+  if (document.body.dataset.page !== 'careers' || d.open) return;
+  count = Date.now() - caps < 800 ? count + 1 : 1; caps = Date.now();
+  if (count === 3) { count = 0; unlocked(jobForm) }
+}
+addEventListener('keydown', e => {
+  if (e.repeat || d.open) return;
+  if (e.key === 'CapsLock') return capsPress();
+  if (typing(e)) return;
+  const pop = $('#pop');
+  if (e.key === '+' || e.key === '=') {
+    if (Date.now() - plus > 800) { plus = Date.now(); return }
+    plus = 0;
+    const i = pop.open ? work : -1; if (pop.open) pop.close();
+    unlocked(() => uploadForm(i));
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    let what, run;
+    if (pop.open) {
+      const url = VIDEOS[work][clip], name = SITE.projects[work].name; if (!url) return;
+      what = 'video'; run = () => change(c => { c.videos[name] = (c.videos[name] || []).filter(u => u !== url); c.hidden.push(url) }, 'Remove footage from ' + name);
+    } else {
+      const card = document.body.dataset.page === 'careers' && $('#jobs .card:hover'); if (!card) return;
+      const title = $('h3', card).textContent;
+      what = 'job'; run = () => change(c => { c.jobs = c.jobs.filter(j => j.title !== title) }, 'Remove job: ' + title);
+    }
+    e.preventDefault();
+    if (Date.now() - del > 800) { del = Date.now(); return }
+    del = 0; if (pop.open) pop.close();
+    unlocked(() => confirmRemove(what, run));
+  }
+});
+addEventListener('keyup', e => { if (mac && e.key === 'CapsLock') capsPress() });
+
+// drag a video onto a project card, or into an open project
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => {
+  e.preventDefault();
+  const files = [...e.dataTransfer.files], card = e.target.closest('#work .card'), pop = $('#pop');
+  const i = pop.open ? work : card ? [...document.querySelectorAll('#work .card')].indexOf(card) : -1;
+  if (i < 0 || !files.length || d.open) return;
+  if (pop.open) pop.close();
+  unlocked(() => uploadForm(i, files));
+});
+})();
