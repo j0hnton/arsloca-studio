@@ -15,7 +15,7 @@ function show(title, body, label, submit) {
   d.innerHTML = `<h3>${title}</h3>${body}<p class="msg" role="status"></p><button type="button" class="btn fill ok">${label}</button> <button type="button" class="btn no">Close</button>`;
   $('.no', d).onclick = () => d.close();
   const ok = $('.ok', d);
-  ok.onclick = async () => { ok.disabled = true; try { await submit() } catch (e) { note(e.message) } ok.disabled = false };
+  ok.onclick = async () => { const t = ok.textContent; ok.disabled = true; ok.textContent = 'Saving…'; ok.classList.add('busy'); try { await submit() } catch (e) { note(e.message) } ok.disabled = false; ok.classList.remove('busy'); ok.textContent = t };
   d.showModal();
 }
 
@@ -40,8 +40,9 @@ const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, 
 async function change(edit, message) {
   const f = await gh('/contents/content.js'), t = dec(f.content);
   const c = JSON.parse(t.slice(t.indexOf('=') + 1, t.lastIndexOf(';')));
-  edit(c);
+  edit(c); c.rev = Date.now();
   await gh('/contents/content.js', { method: 'PUT', body: JSON.stringify({ message, sha: f.sha, content: enc('window.CONTENT=' + JSON.stringify(c, null, 1) + ';\n') }) });
+  try { localStorage.setItem('arsloca-content', JSON.stringify(c)) } catch (e) {}
 }
 const read = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(new Error('Could not read the file.')); r.readAsDataURL(file) });
 function check(files) {
@@ -77,7 +78,10 @@ function uploadForm(index, dropped) {
       if (fresh) c.projects.push({ name, text });
       c.videos[name] = [...(c.videos[name] || []), ...urls];
     }, 'Update selected work: ' + name);
-    $('#of', d).value = ''; dropped = null; note(DONE);
+    const i = fresh ? liveProject(name, text) : +sel.value;
+    VIDEOS[i].push(...files.map(f => URL.createObjectURL(f))); thumb(i);
+    d.close(); toast(fresh ? name + ' added to Selected Work' : 'Video added to ' + name);
+    history.pushState(null, '', '#work'); dispatchEvent(new HashChangeEvent('hashchange')); flash(document.querySelectorAll('#work .card')[i]);
   });
   const sel = $('#op', d);
   SITE.projects.forEach((p, i) => { if (!p.gone) sel.add(new Option(p.name, i)) });
@@ -104,7 +108,7 @@ function uploadForm(index, dropped) {
           c.deleted = [...new Set([...(c.deleted || []), project.name])];
         }, 'Delete project: ' + project.name);
         project.gone = true; document.querySelectorAll('#work .card')[o.value].style.display = 'none';
-        o.remove(); row.remove(); paint(); note(project.name + ' deleted. The site updates in a few minutes.');
+        o.remove(); row.remove(); paint(); note(''); toast(project.name + ' deleted');
       } catch (e) { x.disabled = false; note(e.message) }
     };
     row.append(x);
@@ -116,20 +120,45 @@ function jobForm() {
     const title = $('#jt', d).value.trim(), description = $('#jd', d).value.trim();
     if (!title || !description) throw new Error('Add a title and a description.');
     await change(c => c.jobs.push({ title, description }), 'Post job: ' + title);
-    $('#jt', d).value = $('#jd', d).value = ''; note(DONE);
+    d.close(); toast('Job posted'); flash(liveJob(title, description));
   });
 }
 function confirmRemove(what, run) {
-  show('Remove this ' + what + '?', '', 'Remove', async () => { await run(); note('Removed. The site updates in a few minutes.') });
+  show('Remove this ' + what + '?', '', 'Remove', async () => { await run(); d.close(); toast('Removed') });
 }
 
 const css = document.createElement('style');
-css.textContent = `#own .pk{display:grid;gap:6px;margin-bottom:12px;font-weight:700}#own #list{border:2px solid var(--line);border-radius:6px;max-height:min(320px,42vh);overflow:auto}
+css.textContent = `.saved{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;border-left:6px solid #ff5c00;border-radius:6px;padding:14px 22px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px #0006;animation:savedin .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes savedin{from{opacity:0;margin-bottom:-30px}}.card.new{outline:4px solid #ff5c00;animation:savedin .6s}
+#own .ok.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}@keyframes spin{to{transform:rotate(360deg)}}
+#own .pk{display:grid;gap:6px;margin-bottom:12px;font-weight:700}#own #list{border:2px solid var(--line);border-radius:6px;max-height:min(320px,42vh);overflow:auto}
 #own .row{display:flex;align-items:center}#own #cur,#own .row button{box-shadow:none!important;background:none!important;color:var(--fg);border-radius:4px!important}
 #own #cur{border:2px solid var(--line)!important;text-align:left}#own .row .name{flex:1;text-align:left;border:0!important}#own .row .name:hover{background:var(--card)!important}
 #own .row .ox{border:0!important;color:#d40000;font-size:1.3rem!important;min-width:44px}#own .row .ox[data-sure]{background:#d40000!important;color:#fff;font-size:.8rem!important;margin-right:4px}
 #own #cur::after,#own .row button::after{display:none}`;
 document.head.append(css);
+function toast(text) {
+  const t = document.createElement('div'); t.className = 'saved'; t.setAttribute('role', 'status'); t.textContent = '✓ ' + text; document.body.append(t); setTimeout(() => t.remove(), 4000);
+}
+const flash = el => { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('new'); setTimeout(() => el.classList.remove('new'), 3000) };
+function thumb(i) {
+  const box = document.querySelectorAll('#work .card .phone')[i], u = VIDEOS[i][0];
+  if (!u) return void (box.textContent = 'Footage coming soon');
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = u; box.replaceChildren(v);
+}
+function liveProject(name, text) {
+  const i = SITE.projects.length; SITE.projects.push({ name, text, videos: [] }); VIDEOS.push(SITE.projects[i].videos);
+  const c = document.createElement('article'); c.className = 'card'; c.tabIndex = 0; c.setAttribute('role', 'button');
+  c.innerHTML = '<div class="phone">Footage coming soon</div><div class="txt"><h3></h3><p></p></div>'; $('h3', c).textContent = name; $('p', c).textContent = text;
+  c.onclick = () => openWork(i); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWork(i) } };
+  $('#work .grid').append(c); return i;
+}
+function liveJob(title, description) {
+  const c = document.createElement('article'); c.className = 'card post';
+  c.innerHTML = '<h3></h3><p></p><a class="btn fill" target="_blank" rel="noopener">Send CV / portfolio</a>'; $('h3', c).textContent = title; $('p', c).textContent = description;
+  $('a', c).href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent('Application: ' + title);
+  $('#jobs').append(c); $('#nojobs').hidden = true; return c;
+}
 let plus = 0, caps = 0, count = 0, del = 0;
 const mac = /Mac|iPad/.test(navigator.platform);
 function capsPress() {
@@ -152,11 +181,11 @@ addEventListener('keydown', e => {
     let what, run;
     if (pop.open) {
       const url = VIDEOS[work][clip], name = SITE.projects[work].name; if (!url) return;
-      what = 'video'; run = () => change(c => { c.videos[name] = (c.videos[name] || []).filter(u => u !== url); c.hidden.push(url) }, 'Remove footage from ' + name);
+      const i = work, n = clip; what = 'video'; run = async () => { await change(c => { c.videos[name] = (c.videos[name] || []).filter(u => u !== url); c.hidden.push(url) }, 'Remove footage from ' + name); VIDEOS[i].splice(n, 1); thumb(i) };
     } else {
       const card = document.body.dataset.page === 'careers' && $('#jobs .card:hover'); if (!card) return;
       const title = $('h3', card).textContent;
-      what = 'job'; run = () => change(c => { c.jobs = c.jobs.filter(j => j.title !== title) }, 'Remove job: ' + title);
+      what = 'job'; run = async () => { await change(c => { c.jobs = c.jobs.filter(j => j.title !== title) }, 'Remove job: ' + title); card.remove(); $('#nojobs').hidden = !!$('#jobs .card') };
     }
     e.preventDefault();
     if (Date.now() - del > 800) { del = Date.now(); return }
