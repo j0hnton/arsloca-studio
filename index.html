@@ -344,6 +344,20 @@ body[data-page=expo] #expo{display:block}body[data-page=expo]>section:not(#expo)
 #log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}#log p{padding:9px 12px;border-radius:12px;max-width:85%;font-size:.9rem}#log .bot{background:var(--card);align-self:flex-start}#log .me{background:#ff5c00;color:#000;align-self:flex-end}
 .send{display:flex;gap:8px;padding:10px}.send button{padding:8px 14px}
 #why .svc button.fill{background:#ff5c00!important;color:#000!important}button#chatb#chatb{border-radius:50%!important}
+.svc{display:flex;flex-direction:column;align-items:center;text-align:center}.svc .btn{margin:auto 0 0!important;min-width:200px}
+#mlinks .btn,footer#contact .btn{background:#fff!important;color:#000!important;border-color:#fff!important}
+#mlinks .btn{border:1px solid #8886!important}
+#mlinks .btn:active,footer#contact .btn:active{background:#ff5c00!important;color:#000!important;border-color:#ff5c00!important}
+@media(max-width:699px){
+ header{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-start!important;align-items:center}
+ header>a{margin-right:auto!important}
+ header nav{display:flex!important;order:1;flex:0 0 auto!important;width:auto!important;margin:0}
+ header nav a:not(.cta){display:none!important}
+ header #menu{order:2;margin-left:10px}
+ header.open nav{order:3;flex:1 0 100%!important;flex-direction:column;align-items:center}
+ header.open nav a:not(.cta){display:block!important;padding:10px}
+ header.open nav .cta{order:9}}
+@media(max-width:699px){header nav a.cta,header.open nav a.cta{display:block!important;margin:0!important}}
 </style>
 </head>
 <body>
@@ -837,7 +851,7 @@ if(near(shift(1)))put('<ellipse cx="20" cy="22" rx="12" ry="16" fill="#f4a9b8"/>
 if(on(2,14))put('<path d="M20 36C-4 20 6 2 20 12C34 2 44 20 20 36z" fill="#ff3b6b"/>',side);
 if(moon('diwali'))put('<path d="M5 24h30q-4 13-15 13T5 24z" fill="#c9702f"/><path d="M20 4q9 12 0 19q-9-7 0-19z" fill="#ffd21f"/>',side);
 const title=[[near(shift(-2)),'Blessed Good Friday'],[near(shift(1)),'Happy Easter'],[moon('fitr'),'Eid Mubarak'],[moon('azha'),'Eid Mubarak'],[moon('diwali'),'Happy Diwali'],[on(5,1),'Happy Labour Day'],[on(6,1),'Happy Madaraka Day'],[on(10,10),'Happy Mazingira Day'],[on(10,20),'Happy Mashujaa Day'],[on(12,12),'Happy Jamhuri Day'],[(mo===12&&d===31)||(mo===1&&d<=7),'Happy New Year'],[on(2,14),"Happy Valentine's Day"],[mo===12,'Merry Christmas']].find(x=>x[0]);
-if(title){const c=document.createElement('canvas');c.width=c.height=120;c.style.cssText='width:34px;height:34px;display:block';row.replaceChildren(c);link.style.marginRight='42px';
+if(title){const c=document.createElement('canvas');c.width=c.height=120;c.style.cssText='width:34px;height:34px;display:block';row.replaceChildren(c);link.style.paddingRight='42px';
  const kind=kindOf(title[1]),paint=scene(c.getContext('2d'),120,120,.3,kind,true),t0=Date.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  (function tick(){paint(still?1.4:(Date.now()-t0)/1000);if(!still)requestAnimationFrame(tick)})()}
 const art=[...row.children].map(e=>e.innerHTML);
@@ -892,7 +906,7 @@ fetch('articles.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()
 })();
 </script>
 <dialog id="mailpick" aria-labelledby="mh"><h3 id="mh">Which email do you use?</h3>
-<div id="mlinks"><a class="btn fill" data-m="gmail">Gmail</a><a class="btn fill" data-m="outlook">Outlook / Hotmail</a><a class="btn fill" data-m="yahoo">Yahoo Mail</a><a class="btn fill" data-m="app">My email app</a></div>
+<div id="mlinks"><a class="btn" data-m="gmail">Gmail</a><a class="btn" data-m="outlook">Outlook / Hotmail</a><a class="btn" data-m="yahoo">Yahoo Mail</a><a class="btn" data-m="app">My email app</a></div>
 <p>Attach your CV / portfolio before you press Send.</p><button type="button" id="mclose">Cancel</button></dialog>
 <script>
 // "Send CV / portfolio": let the applicant pick their email, then open a ready-addressed message
@@ -956,15 +970,17 @@ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{try{localStorage.setIte
 <script>
 // EXPOS: add a line per event. Past events drop off by themselves.
 const EXPOS=[
+["Woodtech Africa","KE","KICC, Nairobi","2027-04-08","2027-04-10","https://www.tradeindia.com/tradeshows/venue/kenyatta-international-convention-center-kicc/1040/",""],
+["Kenya Homes Expo","KE","KICC, Nairobi","2027-05-13","2027-05-13","https://expogage.com/venues/kenyatta-international-convention-centre-nairobi",""],
 ["Big 5 Construct Ethiopia","ET","Addis International Convention Centre, Addis Ababa","2027-04-08","2027-04-10","https://www.big5constructethiopia.com/","+971 4 438 0355"],
 ["Kenya Buildcon International Expo","KE","Sarit Expo Centre, Nairobi","2027-06-09","2027-06-11","https://www.kenyabuildcon.com/",""],
 ["Big 5 Construct South Africa","ZA","Gallagher Convention Centre, Johannesburg","2027-06-08","2027-06-10","https://www.big5constructsouthafrica.com/","+971 4 438 0355"],
 ["Big 5 Construct Egypt","EG","Egypt International Exhibition Center, Cairo","2027-06-14","2027-06-16","https://www.big5constructegypt.com/","+971 4 438 0355"],
-["Buildexpo Kenya","KE","Carnivore Exhibition Grounds, Nairobi","2027-07-01","2027-07-03","https://expogr.com/buildexpokenya/","+971 4 372 1421"],
+["Buildexpo Kenya","KE","Nairobi (listings differ on the venue, so confirm)","2027-07-01","2027-07-03","https://expogr.com/buildexpokenya/","+971 4 372 1421"],
 ["Big 5 Construct Nigeria","NG","Landmark Centre, Lagos","2027-09-21","2027-09-23","https://www.big5constructnigeria.com/","+971 4 438 0355"],
 ["Big 5 Construct Kenya","KE","Sarit Expo Centre, Nairobi","2027-10-13","2027-10-15","https://www.big5constructkenya.com/","+971 4 438 0355"]];
 // Paste your Cloudflare Worker address here to switch the chat to AI
-const CHAT_URL="arsloca-chat.john-arsloca.workers.dev";
+const CHAT_URL="https://arsloca-chat.john-arsloca.workers.dev";
 (()=>{const $=(q,r=document)=>r.querySelector(q),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 // expos
 let f='KE';const day=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -973,14 +989,15 @@ function draw(){const box=$('#expos'),today=new Date().toLocaleDateString('en-CA
   d.append(h,el('p','','Venue: '+v),el('p','',p?'Organiser phone (from event directories): '+p:'Phone not listed. Use the event website.'));
   const w=el('a','btn fill','Event website');w.href=u;w.target='_blank';w.rel='noopener';d.append(w);if(p){const c=el('a','btn','Call');c.href='tel:'+p.replace(/ /g,'');d.append(c)}box.append(d)});
  if(!box.children.length)box.append(el('p','','No upcoming events listed yet.'))}
+fetch('expos.json?t='+Date.now()).then(r=>r.json()).then(list=>{list.forEach(x=>{if(!EXPOS.some(e=>e[0].toLowerCase()===x.name.toLowerCase()))EXPOS.push([x.name,x.country,x.venue,x.start,x.end,x.url,''])});draw()}).catch(()=>{});
 document.querySelectorAll('#expo .tabs button').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('#expo .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});draw();
 // services under Why VR
 const expoText="We join you at your expo stand with a VR experience built around your company. Visitors step inside your work, try it for themselves and remember your brand.";
 const svc=el('div');svc.id='services';$('#why').append(svc);
 function services(){const k=($('#why .chips [aria-pressed="true"]')||{}).textContent;if(!k)return;const tile=k.startsWith('Tiles');svc.innerHTML='';svc.append(el('h3','','How We Can Support'));
  [["Expo Experiences",expoText],tile?["Virtual Product Catalogue","We build a virtual catalogue of your tiles and ceramics that customers explore in your showroom. They see products in full rooms, compare them and decide with more confidence."]:["Client Project Presentations","We turn your designs into interactive walkthroughs for client meetings, so clients understand the project, give clear feedback and approve with confidence."]].forEach(([t,x])=>{
-  const c=el('div','svc'),ask=el('a','btn','Inquire'),book=el('button','btn fill','Book This Service');ask.href='mailto:'+SITE.email+'?subject='+encodeURIComponent('Inquiry: '+t+' ('+k+')');book.type='button';
-  book.onclick=()=>{$('#i').value=k;$('#m').value='Service: '+t;history.pushState(null,'','#book');dispatchEvent(new HashChangeEvent('hashchange'))};c.append(el('h4','',t),el('p','',x),ask,book);svc.append(c)})}
+  const c=el('div','svc'),book=el('button','btn fill','Book This Service');book.type='button';
+  book.onclick=()=>{$('#i').value=k;$('#m').value='Service: '+t;history.pushState(null,'','#book');dispatchEvent(new HashChangeEvent('hashchange'))};c.append(el('h4','',t),el('p','',x),book);svc.append(c)})}
 $('#why .chips').addEventListener('click',()=>setTimeout(services));services();
 // hint inside the rooms
 const hint=el('p');hint.id='rhint';hint.textContent='Drag to look · Tap dots and doors';$('#stage').append(hint);
@@ -989,20 +1006,25 @@ window.roomHint=on=>{hint.classList.remove('go3');if(on){void hint.offsetWidth;h
 const b=el('button');b.id='chatb';b.type='button';b.setAttribute('aria-label','Ask Ars Loca');b.innerHTML='<svg viewBox="0 0 32 32" width="30" aria-hidden="true"><path d="M4 6h24v17H14l-7 6v-6H4z" fill="#fff"/><path d="M9 11h14v7h-4l-3-3-3 3H9z" fill="#5000ff"/></svg>';
 const box=el('div');box.id='chat';box.hidden=true;box.innerHTML='<header><b>Ask Ars Loca</b><button type="button" id="cx" aria-label="Close chat">×</button></header><div id="log" aria-live="polite"></div><div class="send"><input id="q" placeholder="Ask about our work" aria-label="Your question"><button type="button" id="go">Send</button></div>';
 document.body.append(b,box);const history_=[],log=$('#log'),q=$('#q'),say=(t,c)=>{const p=el('p',c,t);log.append(p);log.scrollTop=1e6;return p};
-function local(t){const has=r=>r.test(t.toLowerCase()),key=Object.keys(SITE.why).find(k=>t.toLowerCase().includes(k.split(' ')[0].toLowerCase().replace(/s$/,'')));
- if(has(/price|cost|quote|much|rate/))return 'Pricing depends on the project. Email '+SITE.email+' or WhatsApp +'+SITE.phone+' for a quote.';
- if(has(/book|meeting|appointment|session/))return 'Tap Book Now in the menu, pick a date and time, and send your request.';
- if(has(/contact|phone|email|call|reach|whatsapp/))return 'Email '+SITE.email+', or call or WhatsApp +'+SITE.phone+'.';
- if(has(/project|work|portfolio|client|done/))return 'We have worked with '+SITE.projects.filter(p=>!p.gone).map(p=>p.name).join(', ')+'. See the Portfolio page.';
- if(has(/expo|exhibition|event/))return 'We create VR experiences for expo stands. See the Expos page for upcoming events.';
- if(has(/job|career|hiring|intern/))return 'Openings are posted on the Careers page.';
- if(key)return SITE.why[key];
- if(has(/vr|virtual|service|what|do|help|hi|hello/))return 'Ars Loca Studio builds virtual reality experiences so clients can see it before they build it: expo experiences, virtual catalogues and project walkthroughs.';
- return 'I’m not sure about that one. Please email '+SITE.email+' and the team will help.'}
+function local(t){const m=t.toLowerCase().trim(),has=r=>r.test(m),hr=new Date().getHours(),part=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ if(has(/^(hi+|hey+|hello|habari|jambo|sasa|niaje|mambo|good (morning|afternoon|evening))\b/))return part+'! Welcome to Ars Loca Studio. My pleasure to help. What are you working on?';
+ if(has(/how are (you|u)/))return 'I’m doing well, thank you for asking. How can I help you today?';
+ if(has(/thank|asante/))return 'You’re most welcome! Is there anything else I can help with?';
+ if(has(/\b(bye|goodbye|kwaheri|see you)\b/))return 'Thank you for stopping by. Have a lovely day!';
+ if(has(/who are you|are you (a )?(human|bot|real)/))return 'I’m the Ars Loca assistant, a chat helper rather than a person. For the team, email '+SITE.email+'.';
+ if(has(/\b(price|cost|quote|how much|rates?|budget)\b/))return 'Great question. Pricing depends on your project, so tell the team a little about it at '+SITE.email+' or WhatsApp +'+SITE.phone+' and they’ll prepare a quote.';
+ if(has(/\b(book|meeting|appointment|session)\b/))return 'Happy to help. Tap Book Now, pick a date and time, and send your request.';
+ if(has(/\b(contact|phone|email|call|reach|whatsapp)\b/))return 'You can email '+SITE.email+', or call or WhatsApp +'+SITE.phone+'.';
+ if(has(/\b(projects?|portfolio|clients?|past work)\b/))return 'We have worked with '+SITE.projects.filter(p=>!p.gone).map(p=>p.name).join(', ')+'. The Portfolio page has the details.';
+ if(has(/\b(expos?|exhibitions?|events?)\b/))return 'We build VR experiences for expo stands, and the Expos page lists upcoming events. Are you planning to exhibit?';
+ if(has(/\b(jobs?|careers?|hiring|internships?)\b/))return 'Openings are posted on the Careers page.';
+ const key=Object.keys(SITE.why).find(k=>m.includes(k.split(' ')[0].toLowerCase().replace(/s$/,'')));if(key)return SITE.why[key]+' Would you like to book a session?';
+ if(has(/\b(vr|virtual|services?|what do you|help)\b/))return 'We help clients see it before they build it, with expo experiences, virtual catalogues and project walkthroughs. Which industry are you in?';
+ return 'I want to get that right for you. Could you tell me a bit more, or email the team at '+SITE.email+'?'}
 async function send(){const t=q.value.trim();if(!t)return;q.value='';say(t,'me');const out=say('…','bot');let a='';
  if(CHAT_URL)try{const r=await fetch(CHAT_URL,{method:'POST',body:JSON.stringify({question:t.slice(0,400),history:history_.slice(-4)})});a=(await r.json()).answer}catch(e){}
  out.textContent=a=a||local(t);history_.push({role:'user',content:t},{role:'assistant',content:a});log.scrollTop=1e6}
-b.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden){if(!log.children.length)say('Hi! Ask me anything about what we do.','bot');q.focus()}};$('#cx').onclick=()=>box.hidden=true;$('#go').onclick=send;q.onkeydown=e=>{if(e.key==='Enter')send()};
+b.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden){if(!log.children.length)say('Hello, welcome to Ars Loca Studio! How can I help you today?','bot');q.focus()}};$('#cx').onclick=()=>box.hidden=true;$('#go').onclick=send;q.onkeydown=e=>{if(e.key==='Enter')send()};
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "169f688f2375408e9008df32bada3e41"}'></script><!-- End Cloudflare Web Analytics -->
