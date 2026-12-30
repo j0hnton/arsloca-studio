@@ -16,12 +16,17 @@ window.CONTENT={
    "videos/tries-x-u1798613885770.mp4"
   ]
  },
- "jobs": [],
+ "jobs": [
+  {
+   "title": "SALES EXEC",
+   "description": "100 Years experience"
+  }
+ ],
  "hidden": [],
  "deleted": [
   "John's Private Repo"
  ],
- "rev": 1798618874061,
+ "rev": 1798619026545,
  "portfolio": [
   {
    "name": "Vid",
