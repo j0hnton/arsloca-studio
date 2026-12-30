@@ -128,7 +128,8 @@ function confirmRemove(what, run) {
 }
 
 const css = document.createElement('style');
-css.textContent = `.saved{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;border-left:6px solid #ff5c00;border-radius:6px;padding:14px 22px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px #0006;animation:savedin .4s cubic-bezier(.2,1.6,.4,1)}
+css.textContent = `#own .row span.name{padding:8px 12px}#own #list[hidden]{display:none}
+.saved{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;border-left:6px solid #ff5c00;border-radius:6px;padding:14px 22px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px #0006;animation:savedin .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes savedin{from{opacity:0;margin-bottom:-30px}}.card.new{outline:4px solid #ff5c00;animation:savedin .6s}
 #own .ok.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}@keyframes spin{to{transform:rotate(360deg)}}
 #own .pk{display:grid;gap:6px;margin-bottom:12px;font-weight:700}#own #list{border:2px solid var(--line);border-radius:6px;max-height:min(320px,42vh);overflow:auto}
@@ -159,7 +160,33 @@ function liveJob(title, description) {
   $('a', c).href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent('Application: ' + title);
   $('#jobs').append(c); $('#nojobs').hidden = true; return c;
 }
-let plus = 0, caps = 0, count = 0, del = 0;
+function portfolioForm() {
+  show('Add to Portfolio', `<label>Project name<input id="pn" maxlength="60"></label><label>Description<textarea id="px" rows="3"></textarea></label><label>Video link (optional)<input id="pl" type="url" placeholder="https://"></label><label>Video file (optional)<input type="file" id="pf" accept="video/mp4,video/webm" multiple></label><div class="pk"><div id="list"></div></div>`, 'Add project', async () => {
+    const name = $('#pn', d).value.trim(), text = $('#px', d).value.trim(), link = $('#pl', d).value.trim(), files = [...$('#pf', d).files];
+    if (!slug(name)) throw new Error('Add a project name.');
+    if (link && !/^https?:\/\//i.test(link)) throw new Error('The link should start with https://');
+    if ([...SITE.projects.filter(p => !p.gone), ...PORT].some(p => p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
+    const videos = files.length ? await upload(name, files) : [];
+    await change(c => { c.portfolio = [...(c.portfolio || []), { name, text, link, videos }] }, 'Add to portfolio: ' + name);
+    PORT.push({ name, text, link, videos: files.map(f => URL.createObjectURL(f)) });
+    d.close(); toast(name + ' added to Portfolio'); renderPortfolio(); flash($('#folio .card:last-child'));
+  });
+  const list = $('#list', d); list.hidden = !PORT.length;
+  PORT.forEach(p => {
+    const row = document.createElement('div'), label = document.createElement('span'), x = document.createElement('button');
+    row.className = 'row'; label.className = 'name'; label.textContent = p.name; x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + p.name);
+    x.onclick = async () => {
+      if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
+      x.disabled = true;
+      try {
+        await change(c => { c.portfolio = (c.portfolio || []).filter(q => q.name !== p.name) }, 'Delete from portfolio: ' + p.name);
+        PORT.splice(PORT.indexOf(p), 1); row.remove(); renderPortfolio(); toast(p.name + ' deleted');
+      } catch (e) { x.disabled = false; note(e.message) }
+    };
+    row.append(label, x); list.append(row);
+  });
+}
+let plus = 0, taps = 0, caps = 0, count = 0, del = 0;
 const mac = /Mac|iPad/.test(navigator.platform);
 function capsPress() {
   if (document.body.dataset.page !== 'careers' || d.open) return;
@@ -172,15 +199,18 @@ addEventListener('keydown', e => {
   if (typing(e)) return;
   const pop = $('#pop');
   if (e.key === '+' || e.key === '=') {
-    if (Date.now() - plus > 800) { plus = Date.now(); return }
-    plus = 0;
+    const folio = document.body.dataset.page === 'portfolio';
+    taps = Date.now() - plus < 800 ? taps + 1 : 1; plus = Date.now();
+    if (taps < (folio ? 3 : 2)) return;
+    taps = 0; plus = 0;
+    if (folio) { if (pop.open) pop.close(); return unlocked(portfolioForm) }
     const i = pop.open ? work : -1; if (pop.open) pop.close();
     unlocked(() => uploadForm(i));
   }
   if (e.key === 'Delete' || e.key === 'Backspace') {
     let what, run;
     if (pop.open) {
-      const url = VIDEOS[work][clip], name = SITE.projects[work].name; if (!url) return;
+      if (!SITE.projects[work]) return; const url = VIDEOS[work][clip], name = SITE.projects[work].name; if (!url) return;
       const i = work, n = clip; what = 'video'; run = async () => { await change(c => { c.videos[name] = (c.videos[name] || []).filter(u => u !== url); c.hidden.push(url) }, 'Remove footage from ' + name); VIDEOS[i].splice(n, 1); thumb(i) };
     } else {
       const card = document.body.dataset.page === 'careers' && $('#jobs .card:hover'); if (!card) return;
@@ -200,7 +230,7 @@ addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => {
   e.preventDefault();
   const files = [...e.dataTransfer.files], card = e.target.closest('#work .card'), pop = $('#pop');
-  const i = pop.open ? work : card ? [...document.querySelectorAll('#work .card')].indexOf(card) : -1;
+  const i = pop.open ? (SITE.projects[work] ? work : -1) : card ? [...document.querySelectorAll('#work .card')].indexOf(card) : -1;
   if (i < 0 || !files.length || d.open) return;
   if (pop.open) pop.close();
   unlocked(() => uploadForm(i, files));
