@@ -30,7 +30,7 @@ function unlocked(next) {
   show('One-time setup', '<label>Paste your GitHub key<input type="password" id="ok-key" autocomplete="off"></label>', 'Save', async () => {
     const k = $('#ok-key', d).value.trim(), info = await gh('', {}, k);
     if (!info.permissions || !info.permissions.push) throw new Error('This key cannot change the website.');
-    store.set(k); addCrosses(); d.close(); next();
+    store.set(k); d.close(); next();
   });
 }
 
@@ -65,12 +65,12 @@ const DONE = 'Saved. It will appear after a few minutes. Refresh the page then.'
 
 function uploadForm(index, dropped) {
   const NEW = 'new';
-  show('Add to Selected Work', `<label>Project<select id="op"></select></label><div id="onew" hidden><label>Project name<input id="on" maxlength="60"></label><label>Description<textarea id="ot" rows="4"></textarea></label></div><label>Video${dropped ? ' (' + dropped.length + ' ready)' : ''}<input type="file" id="of" accept="video/mp4,video/webm" multiple></label>`, 'Upload', async () => {
+  show('Add to Selected Work', `<div class="pk">Project<button type="button" id="cur" aria-expanded="false"></button><div id="list" hidden></div><select id="op" hidden></select></div><div id="onew" hidden><label>Project name<input id="on" maxlength="60"></label><label>Description<textarea id="ot" rows="4"></textarea></label></div><label>Video${dropped ? ' (' + dropped.length + ' ready)' : ''}<input type="file" id="of" accept="video/mp4,video/webm" multiple></label>`, 'Upload', async () => {
     const sel = $('#op', d), fresh = sel.value === NEW;
     const name = fresh ? $('#on', d).value.trim() : SITE.projects[sel.value].name, text = fresh ? $('#ot', d).value.trim() : '';
     const picked = [...$('#of', d).files], files = picked.length ? picked : dropped || [];
     if (fresh && (!slug(name) || !text)) throw new Error('Add a name and a description.');
-    if (fresh && SITE.projects.some(p => p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
+    if (fresh && SITE.projects.some(p => !p.gone && p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
     if (!fresh && !files.length) throw new Error('Choose a video.');
     const urls = await upload(name, files);
     await change(c => {
@@ -80,10 +80,36 @@ function uploadForm(index, dropped) {
     $('#of', d).value = ''; dropped = null; note(DONE);
   });
   const sel = $('#op', d);
-  SITE.projects.forEach((p, i) => sel.add(new Option(p.name, i)));
+  SITE.projects.forEach((p, i) => { if (!p.gone) sel.add(new Option(p.name, i)) });
   sel.add(new Option('＋ New project', NEW));
   if (index >= 0) sel.value = index;
-  sel.onchange = () => $('#onew', d).hidden = sel.value !== NEW;
+  const cur = $('#cur', d), list = $('#list', d);
+  const open = o => { list.hidden = !o; cur.setAttribute('aria-expanded', o) };
+  const paint = () => { cur.textContent = sel.options[sel.selectedIndex].text + '  ▾'; $('#onew', d).hidden = sel.value !== NEW };
+  cur.onclick = () => open(list.hidden);
+  [...sel.options].forEach(o => {
+    const row = document.createElement('div'), pick = document.createElement('button');
+    row.className = 'row'; pick.type = 'button'; pick.className = 'name'; pick.textContent = o.text;
+    pick.onclick = () => { sel.value = o.value; paint(); open(false) };
+    row.append(pick); list.append(row);
+    if (o.value === NEW) return;
+    const x = document.createElement('button'), project = SITE.projects[o.value];
+    x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + project.name);
+    x.onclick = async () => {
+      if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
+      x.disabled = true; note('Deleting…');
+      try {
+        await change(c => {
+          c.projects = c.projects.filter(p => p.name !== project.name); delete c.videos[project.name];
+          c.deleted = [...new Set([...(c.deleted || []), project.name])];
+        }, 'Delete project: ' + project.name);
+        project.gone = true; document.querySelectorAll('#work .card')[o.value].style.display = 'none';
+        o.remove(); row.remove(); paint(); note(project.name + ' deleted. The site updates in a few minutes.');
+      } catch (e) { x.disabled = false; note(e.message) }
+    };
+    row.append(x);
+  });
+  paint();
 }
 function jobForm() {
   show('New opening', '<label>Job title<input id="jt" maxlength="80"></label><label>Description<textarea id="jd" rows="6"></textarea></label>', 'Post job', async () => {
@@ -98,30 +124,12 @@ function confirmRemove(what, run) {
 }
 
 const css = document.createElement('style');
-css.textContent = '#work .card{position:relative}#work .card .ox{position:absolute;top:8px;right:8px;z-index:4;width:34px;height:34px;padding:0;border-radius:50%!important;background:#000!important;color:#fff;font-size:20px!important;line-height:1}#work .card .ox::after{display:none}';
+css.textContent = `#own .pk{display:grid;gap:6px;margin-bottom:12px;font-weight:700}#own #list{border:2px solid var(--line);border-radius:6px;max-height:min(320px,42vh);overflow:auto}
+#own .row{display:flex;align-items:center}#own #cur,#own .row button{box-shadow:none!important;background:none!important;color:var(--fg);border-radius:4px!important}
+#own #cur{border:2px solid var(--line)!important;text-align:left}#own .row .name{flex:1;text-align:left;border:0!important}#own .row .name:hover{background:var(--card)!important}
+#own .row .ox{border:0!important;color:#d40000;font-size:1.3rem!important;min-width:44px}#own .row .ox[data-sure]{background:#d40000!important;color:#fff;font-size:.8rem!important;margin-right:4px}
+#own #cur::after,#own .row button::after{display:none}`;
 document.head.append(css);
-function addCrosses() {
-  if (!store.get()) return;
-  document.querySelectorAll('#work .card').forEach((card, i) => {
-    if ($('.ox', card) || !SITE.projects[i]) return;
-    const name = SITE.projects[i].name, x = document.createElement('button');
-    x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + name);
-    x.onkeydown = e => e.stopPropagation();
-    x.onclick = e => {
-      e.stopPropagation();
-      unlocked(() => show('Delete this project?', '<p class="what"></p>', 'Delete', async () => {
-        await change(c => {
-          c.projects = c.projects.filter(p => p.name !== name); delete c.videos[name];
-          c.deleted = [...new Set([...(c.deleted || []), name])];
-        }, 'Delete project: ' + name);
-        card.style.display = 'none'; d.close();
-      }));
-      $('.what', d).textContent = name + ' will be removed from the website.';
-    };
-    card.append(x);
-  });
-}
-addCrosses();
 let plus = 0, caps = 0, count = 0, del = 0;
 const mac = /Mac|iPad/.test(navigator.platform);
 function capsPress() {
