@@ -64,9 +64,19 @@ async function upload(name, files) {
 const DONE = 'Saved. It will appear after a few minutes. Refresh the page then.';
 
 function uploadForm(index, dropped) {
-  const NEW = 'new';
-  show('Add to Selected Work', `<label>Project<select id="op"></select></label><div id="onew" hidden><label>Project name<input id="on" maxlength="60"></label><label>Description<textarea id="ot" rows="4"></textarea></label></div><label>Video${dropped ? ' (' + dropped.length + ' ready)' : ''}<input type="file" id="of" accept="video/mp4,video/webm" multiple></label>`, 'Upload', async () => {
+  const NEW = 'new', REMOVE = 'remove';
+  show('Add to Selected Work', `<label>Project<select id="op"></select></label><div id="onew" hidden><label>Project name<input id="on" maxlength="60"></label><label>Description<textarea id="ot" rows="4"></textarea></label></div><div id="ogone" hidden><label>Project to delete<select id="od"></select></label></div><label id="ofile">Video${dropped ? ' (' + dropped.length + ' ready)' : ''}<input type="file" id="of" accept="video/mp4,video/webm" multiple></label>`, 'Upload', async () => {
     const sel = $('#op', d), fresh = sel.value === NEW;
+    if (sel.value === REMOVE) {
+      const target = SITE.projects[$('#od', d).value], ok = $('.ok', d);
+      if (!target) throw new Error('Choose a project.');
+      if (ok.dataset.sure !== target.name) { ok.dataset.sure = target.name; ok.textContent = 'Click again to delete'; note(`This removes “${target.name}” from the website.`); return }
+      await change(c => {
+        c.projects = c.projects.filter(p => p.name !== target.name); delete c.videos[target.name];
+        c.deleted = [...new Set([...(c.deleted || []), target.name])];
+      }, 'Delete project: ' + target.name);
+      delete ok.dataset.sure; ok.textContent = 'Delete project'; note('Deleted. The site updates in a few minutes.'); return;
+    }
     const name = fresh ? $('#on', d).value.trim() : SITE.projects[sel.value].name, text = fresh ? $('#ot', d).value.trim() : '';
     const picked = [...$('#of', d).files], files = picked.length ? picked : dropped || [];
     if (fresh && (!slug(name) || !text)) throw new Error('Add a name and a description.');
@@ -82,8 +92,15 @@ function uploadForm(index, dropped) {
   const sel = $('#op', d);
   SITE.projects.forEach((p, i) => sel.add(new Option(p.name, i)));
   sel.add(new Option('＋ New project', NEW));
+  sel.add(new Option('－ Delete a project', REMOVE));
+  SITE.projects.forEach((p, i) => $('#od', d).add(new Option(p.name, i)));
+  $('#od', d).onchange = () => { $('.ok', d).textContent = 'Delete project'; delete $('.ok', d).dataset.sure; note('') };
   if (index >= 0) sel.value = index;
-  sel.onchange = () => $('#onew', d).hidden = sel.value !== NEW;
+  sel.onchange = () => {
+    const gone = sel.value === REMOVE;
+    $('#onew', d).hidden = sel.value !== NEW; $('#ogone', d).hidden = !gone; $('#ofile', d).hidden = gone;
+    $('.ok', d).textContent = gone ? 'Delete project' : 'Upload'; delete $('.ok', d).dataset.sure; note('');
+  };
 }
 function jobForm() {
   show('New opening', '<label>Job title<input id="jt" maxlength="80"></label><label>Description<textarea id="jd" rows="6"></textarea></label>', 'Post job', async () => {

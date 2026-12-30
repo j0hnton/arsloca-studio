@@ -382,7 +382,7 @@ const SITE={
 };
 /* ======================= END OF EDIT AREA ========================= */
 // added from the website with the owner shortcuts (content.js)
-(()=>{const C=window.CONTENT||{};(C.projects||[]).forEach(p=>SITE.projects.push({name:p.name,text:p.text,videos:[]}));
+(()=>{const C=window.CONTENT||{};SITE.projects=SITE.projects.filter(p=>!(C.deleted||[]).includes(p.name));(C.projects||[]).forEach(p=>SITE.projects.push({name:p.name,text:p.text,videos:[]}));
 SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]))})();
 
 // Footage found by name: videos/design-forty-1.mp4, -2, -3 ... (only for projects with no videos listed)
