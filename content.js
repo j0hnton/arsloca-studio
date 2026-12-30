@@ -8,11 +8,6 @@ window.CONTENT={
    "videos/pro-concept-studio-u1798590675497.mp4"
   ]
  },
- "jobs": [
-  {
-   "title": "HT",
-   "description": "E"
-  }
- ],
+ "jobs": [],
  "hidden": []
 };
