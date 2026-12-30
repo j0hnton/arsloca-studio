@@ -26,5 +26,13 @@ window.CONTENT={
  "deleted": [
   "John's Private Repo"
  ],
- "rev": 1798613912218
+ "rev": 1798616003379,
+ "portfolio": [
+  {
+   "name": "jK",
+   "text": "+",
+   "link": "https://www.youtube.com/watch?v=uyoAoXB_xUU&list=RDGMEMYQNnkCeucvXPZmorerFbHgVMuyoAoXB_xUU&start_radio=1",
+   "videos": []
+  }
+ ]
 };
