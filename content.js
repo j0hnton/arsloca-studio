@@ -18,15 +18,8 @@ window.CONTENT={
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798701610699,
- "portfolio": [
-  {
-   "name": "Vid",
-   "text": "1",
-   "link": "https://www.youtube.com/watch?v=hz1_UhKSKGQ&list=RDhz1_UhKSKGQ&start_radio=1",
-   "videos": []
-  }
- ],
+ "rev": 1798701918636,
+ "portfolio": [],
  "brands": [
   {
    "name": "Ars Loca",
