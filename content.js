@@ -18,7 +18,7 @@ window.CONTENT={
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798711848992,
+ "rev": 1798711916862,
  "portfolio": [],
  "brands": [
   {
@@ -32,6 +32,10 @@ window.CONTENT={
   {
    "name": "D40",
    "src": "brands/d40-1798711824864.png"
+  },
+  {
+   "name": "Rarian",
+   "src": "brands/rarian-1798711913712.png"
   }
  ],
  "hiddenBrands": [
