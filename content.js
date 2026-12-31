@@ -4,12 +4,7 @@ window.CONTENT={
   "Rarian Ceramics": [],
   "Pro-Concept Studio": []
  },
- "jobs": [
-  {
-   "title": "1",
-   "description": "2"
-  }
- ],
+ "jobs": [],
  "hidden": [
   "videos/rarian-ceramics-u1798590509361.mp4",
   "videos/pro-concept-studio-u1798590675497.mp4"
@@ -18,7 +13,7 @@ window.CONTENT={
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798719972093,
+ "rev": 1798720275963,
  "portfolio": [],
  "brands": [
   {
