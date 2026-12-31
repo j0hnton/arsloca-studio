@@ -369,6 +369,14 @@ body[data-page=expo] #expo{display:block}body[data-page=expo]>section:not(#expo)
 /* phones zoom into any field under 16px */
 @media(pointer:coarse){input#q#q,input,select,textarea{font-size:16px!important}}
 @media(max-width:699px){#chat{width:min(320px,calc(100vw - 24px));right:12px;height:min(400px,62dvh)}#log p{font-size:.85rem}#chat header{flex-wrap:nowrap}.send input{min-width:0}}
+.about{max-width:68ch;margin:0 auto 16px;text-align:center;font-size:1.05rem;line-height:1.7}#folio{margin-top:28px}
+body[data-page=portfolio] #pm{display:none}
+#brands{margin-top:56px;text-align:center}#brands[hidden]{display:none}#brands h3{font-size:clamp(.95rem,2vw,1.2rem);margin-bottom:18px}
+.marq{overflow:hidden;background:#fff;border-radius:8px;padding:18px 0;-webkit-mask:linear-gradient(90deg,#0000,#000 10% 90%,#0000);mask:linear-gradient(90deg,#0000,#000 10% 90%,#0000)}
+#track{display:flex;width:max-content;align-items:center;animation:marq linear infinite}@keyframes marq{to{transform:translateX(-50%)}}
+#track>*{flex:none;margin-right:clamp(36px,6vw,72px)}#track img{height:clamp(30px,5vw,48px);width:auto;max-width:180px;object-fit:contain}
+#track span{font:900 clamp(.95rem,2vw,1.25rem) Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;color:#777;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;gap:12px}#track [aria-hidden]{display:none}}
 </style>
 </head>
 <body>
@@ -392,7 +400,7 @@ body[data-page=expo] #expo{display:block}body[data-page=expo]>section:not(#expo)
 <section id="work">
 <h2>“Selected work”</h2>
 <div class="grid"><article class="card" tabindex="0" role="button"><div class="phone" data-v="0">Footage coming soon</div><div class="txt"><h3>Design Forty</h3><p>We presented an immersive VR walkthrough of an East African Development Bank project on behalf of Design Forty Ltd. It gave the client a clear understanding of the proposed design, helped establish project goals and made decision-making seamless. Feedback highlighted the clarity of the presentation and how easily the client could engage with the design.</p></div></article><article class="card" tabindex="0" role="button"><div class="phone" data-v="1">Footage coming soon</div><div class="txt"><h3>Rarian Ceramics</h3><p>We collaborated with Rarian Ceramics during an exhibition to showcase their products through immersive VR. Visitors explored realistic spaces featuring Rarian products, visualised them in real settings and engaged with the brand in a new way.</p></div></article><article class="card" tabindex="0" role="button"><div class="phone" data-v="2">Footage coming soon</div><div class="txt"><h3>Pro-Concept Studio</h3><p>We collaborated with Pro-Concept Studio at an expo to showcase their interior design projects. Clients walked through proposed homes and spaces before construction, for a clearer picture of the final outcome before work began.</p></div></article><article class="card" tabindex="0" role="button"><div class="phone" data-v="3"><video muted playsinline preload="metadata" src="videos/house-walkthrough.mp4#t=1"></video></div><div class="txt"><h3>Private Clientele</h3><p>We created a VR walkthrough of a private client’s home before completion. He experienced the proposed spaces, visualised the finished look and made design decisions before the final works were done.</p></div></article></div>
-<a class="more" href="#social">See more</a>
+<a class="more" href="#portfolio">See more</a>
 </section>
 
 <section id="book">
@@ -408,8 +416,10 @@ body[data-page=expo] #expo{display:block}body[data-page=expo]>section:not(#expo)
 <div id="out" aria-live="polite"></div>
 </section>
 
-<dialog id="pop"><button id="x" aria-label="Close">×</button><h3 id="pt" style="margin-top:20px"></h3><div class="body"><div id="player"><div class="phone" id="pv"></div><div id="nav"><button id="prev" aria-label="Previous video">‹</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next video">›</button></div><button id="big" aria-pressed="false">Enlarge</button><button type="button" id="fs">Full screen</button></div><div><p id="pd" style="white-space:pre-line"></p><a class="more" id="pm" href="#social">See more</a></div></div></dialog>
-<section id="portfolio" class="page"><h2>“Portfolio”</h2><div id="folio" class="grid"></div></section>
+<dialog id="pop"><button id="x" aria-label="Close">×</button><h3 id="pt" style="margin-top:20px"></h3><div class="body"><div id="player"><div class="phone" id="pv"></div><div id="nav"><button id="prev" aria-label="Previous video">‹</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next video">›</button></div><button id="big" aria-pressed="false">Enlarge</button><button type="button" id="fs">Full screen</button></div><div><p id="pd" style="white-space:pre-line"></p><a class="more" id="pm" href="#portfolio">See more</a></div></div></dialog>
+<section id="portfolio" class="page"><h2>“Portfolio”</h2><p class="about">Ars Loca Studio was founded in Nairobi in 2024 as an interior design visualisation company. We soon saw a gap: pictures alone could not always help people understand a space. So we built an immersive visualisation approach that lets organisations step inside their ideas, present them with clarity and make decisions with confidence.</p>
+<p class="about"><b>Below is some of the work we have done.</b></p>
+<div id="folio" class="grid"></div><div id="brands"><h3>Brands We’ve Worked With</h3><div class="marq"><div id="track"></div></div></div></section>
 <section id="expo" class="page"><h2>“Upcoming Expos”</h2><p>Construction and building expos to plan for. Confirm dates with the organiser before you travel.</p><div class="tabs"><button type="button" data-f="KE" aria-pressed="true">Kenya</button><button type="button" data-f="all" aria-pressed="false">All Africa</button></div><div id="expos"></div></section>
 <section id="careers" class="page"><h2>“Careers”</h2><div id="jobs" class="grid"></div>
 <div id="nojobs"><p>No offers currently.</p><div id="fly" aria-hidden="true"><svg viewBox="0 0 40 30" width="34"><ellipse class="wing" cx="14" cy="9" rx="10" ry="6" fill="#bfe6ff" opacity=".85"/><ellipse class="wing" cx="27" cy="9" rx="10" ry="6" fill="#bfe6ff" opacity=".85"/><ellipse cx="20" cy="18" rx="6" ry="9" fill="#333"/><circle cx="17" cy="9" r="3" fill="#b00"/><circle cx="23" cy="9" r="3" fill="#b00"/></svg></div></div></section>
@@ -873,7 +883,7 @@ function chime(){try{ac2=ac2||new AudioContext();ac2.resume();[[784,0],[1175,.13
 const smile='<svg viewBox="0 0 40 40" width="100%"><circle cx="20" cy="20" r="18" fill="#ffd21f"/><path d="M14 14v3M26 14v3M11 24q9 11 18 0" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>';
 function hiss(){try{const n=ac2.sampleRate*2,b=ac2.createBuffer(1,n,ac2.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const o=ac2.createBufferSource(),v=ac2.createGain();o.buffer=b;v.gain.value=.05;o.connect(v).connect(ac2.destination);o.start()}catch(e){}}
 function ding(){try{ac2=ac2||new AudioContext();ac2.resume();const n=ac2.currentTime;[196,247,370].forEach(f=>{const o=ac2.createOscillator(),v=ac2.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.001,n);v.gain.exponentialRampToValueAtTime(.16,n+.01);v.gain.exponentialRampToValueAtTime(.001,n+.7);o.connect(v).connect(ac2.destination);o.start(n);o.stop(n+.75)})}catch(e){}}
-function party(){if(document.body.dataset.page||!armed||document.querySelector('dialog[open]')||innerHeight+scrollY<document.documentElement.scrollHeight-4)return;armed=false;
+function party(intro){if(!intro){if(document.body.dataset.page||!armed||document.querySelector('dialog[open]')||innerHeight+scrollY<document.documentElement.scrollHeight-4)return;armed=false;}
  if(!title)return;
  const name=title[1],o=document.createElement('div');o.id='show';o.setAttribute('role','status');o.innerHTML='<canvas></canvas>';o.setAttribute('aria-label','Holiday animation');document.body.append(o);
  const cv=o.firstChild,x=cv.getContext('2d'),W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2),R=Math.random,S=Math.min(1,W/800)*.55+.45;cv.width=W*dpr;cv.height=H*dpr;x.scale(dpr,dpr);
@@ -882,7 +892,8 @@ function party(){if(document.body.dataset.page||!armed||document.querySelector('
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=Date.now(),paint=scene(x,W,H,S,kind,false);
  (function draw(){if(!o.isConnected)return;paint(still?2:(Date.now()-t0)/1000);
   requestAnimationFrame(draw)})();
- setTimeout(()=>{o.remove();if(location.hash)history.replaceState(null,'',location.pathname);dispatchEvent(new HashChangeEvent('hashchange'));scrollTo({top:0,behavior:'instant'})},5000)}
+ const ms=intro?1000:5000;o.style.animationDuration=ms+'ms';setTimeout(()=>o.remove(),ms)}
+if(title){let fresh=true;try{fresh=!sessionStorage.getItem('arsloca-intro');sessionStorage.setItem('arsloca-intro','1')}catch(e){}if(fresh)party(true)}
 addEventListener('wheel',e=>{if(e.deltaY>0)party()},{passive:true});
 addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
 addEventListener('touchmove',e=>{if(ty-e.touches[0].clientY>30)party()},{passive:true});
@@ -1044,6 +1055,16 @@ b.onclick=()=>{box.hidden=!box.hidden;const touch=matchMedia('(pointer:coarse)')
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "169f688f2375408e9008df32bada3e41"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="owner.js?v=8"></script>
+<script>
+// brands carousel: placeholders until you add logos with ++++
+window.BRANDS_HIDDEN=((window.CONTENT||{}).hiddenBrands||[]).slice();
+window.BRANDS=((window.CONTENT||{}).brands||[]).slice();
+window.brandList=()=>[...['Design Forty','Rarian Ceramics','Pro-Concept Studio'].filter(n=>!BRANDS_HIDDEN.includes(n)&&!BRANDS.some(b=>b.name.toLowerCase()===n.toLowerCase())).map(name=>({name})),...BRANDS];
+window.renderBrands=()=>{const t=document.getElementById('track'),list=brandList();t.innerHTML='';document.getElementById('brands').hidden=!list.length;if(!list.length)return;
+ const half=[];while(half.length<8)half.push(...list);t.style.animationDuration=half.length*3+'s';
+ [...half,...half].forEach((b,i)=>{let e;if(b.src){e=new Image();e.src=b.src;e.alt=b.name;e.onerror=()=>{e.onerror=null;e.src='https://raw.githubusercontent.com/j0hnton/arsloca-studio/HEAD/'+b.src}}else{e=document.createElement('span');e.textContent=b.name}if(i>=half.length)e.setAttribute('aria-hidden','true');t.append(e)})};
+renderBrands();
+</script>
+<script src="owner.js?v=9"></script>
 </body>
 </html>

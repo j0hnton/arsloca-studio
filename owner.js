@@ -210,7 +210,33 @@ function pencil(item, port) {
   b.type = 'button'; b.className = 'ed'; b.textContent = '✎'; b.setAttribute('aria-label', 'Edit description of ' + item.name);
   b.onclick = () => editForm(item, port); return b;
 }
-let plus = 0, taps = 0, caps = 0, count = 0, del = 0;
+function brandForm() {
+  show('Brand logos', '<label>Brand name<input id="bn" maxlength="60"></label><label>Logo (PNG)<input type="file" id="bf" accept="image/png"></label><div class="pk"><div id="list"></div></div>', 'Add logo', async () => {
+    const name = $('#bn', d).value.trim(), file = $('#bf', d).files[0];
+    if (!slug(name)) throw new Error('Add the brand name.');
+    if (!file || file.type !== 'image/png') throw new Error('Choose a PNG logo.');
+    if (file.size > 2e6) throw new Error('Please use a logo under 2 MB.');
+    if (BRANDS.some(b => b.name.toLowerCase() === name.toLowerCase())) throw new Error('That brand already has a logo. Delete it first.');
+    const src = `brands/${slug(name)}-${Date.now()}.png`;
+    await gh('/contents/' + src, { method: 'PUT', body: JSON.stringify({ message: 'Add logo: ' + name, content: await read(file) }) });
+    await change(c => { c.brands = [...(c.brands || []), { name, src }] }, 'Add brand: ' + name);
+    BRANDS.push({ name, src: URL.createObjectURL(file), path: src }); renderBrands(); d.close(); toast(name + ' logo added');
+  });
+  brandList().forEach(b => {
+    const row = document.createElement('div'), label = document.createElement('span'), x = document.createElement('button');
+    row.className = 'row'; label.className = 'name'; label.textContent = b.name + (b.src ? '' : ' (placeholder)'); x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + b.name);
+    x.onclick = async () => {
+      if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
+      x.disabled = true;
+      try {
+        await change(c => { c.brands = (c.brands || []).filter(q => q.name !== b.name); c.hiddenBrands = [...new Set([...(c.hiddenBrands || []), b.name])] }, 'Delete brand: ' + b.name);
+        const i = BRANDS.findIndex(q => q.name === b.name); if (i >= 0) BRANDS.splice(i, 1); BRANDS_HIDDEN.push(b.name); row.remove(); renderBrands(); toast(b.name + ' removed');
+      } catch (e) { x.disabled = false; note(e.message) }
+    };
+    row.append(label, x); $('#list', d).append(row);
+  });
+}
+let wait, plus = 0, taps = 0, caps = 0, count = 0, del = 0;
 const mac = /Mac|iPad/.test(navigator.platform);
 function capsPress() {
   if (document.body.dataset.page !== 'careers' || d.open) return;
@@ -223,13 +249,14 @@ addEventListener('keydown', e => {
   if (typing(e)) return;
   const pop = $('#pop');
   if (e.key === '+' || e.key === '=') {
-    const folio = document.body.dataset.page === 'portfolio';
-    taps = Date.now() - plus < 800 ? taps + 1 : 1; plus = Date.now();
-    if (taps < (folio ? 3 : 2)) return;
-    taps = 0; plus = 0;
-    if (folio) { if (pop.open) pop.close(); return unlocked(portfolioForm) }
-    const i = pop.open ? work : -1; if (pop.open) pop.close();
-    unlocked(() => uploadForm(i));
+    taps = Date.now() - plus < 800 ? taps + 1 : 1; plus = Date.now(); clearTimeout(wait);
+    // wait a moment so two, three and four presses can be told apart
+    wait = setTimeout(() => {
+      const n = taps, folio = document.body.dataset.page === 'portfolio'; taps = 0; plus = 0;
+      if (d.open || n < (folio ? 3 : 2)) return;
+      const i = pop.open && SITE.projects[work] ? work : -1; if (pop.open) pop.close();
+      unlocked(n >= 4 ? brandForm : folio ? portfolioForm : () => uploadForm(i));
+    }, 600);
   }
   if (e.key === 'Delete' || e.key === 'Backspace') {
     let what, run;
