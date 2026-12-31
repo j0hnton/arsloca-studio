@@ -1,9 +1,7 @@
 window.CONTENT={
  "projects": [],
  "videos": {
-  "Rarian Ceramics": [
-   "videos/rarian-ceramics-u1798590509361.mp4"
-  ],
+  "Rarian Ceramics": [],
   "Pro-Concept Studio": [
    "videos/pro-concept-studio-u1798590675497.mp4"
   ]
@@ -14,12 +12,14 @@ window.CONTENT={
    "description": "100 Years experience"
   }
  ],
- "hidden": [],
+ "hidden": [
+  "videos/rarian-ceramics-u1798590509361.mp4"
+ ],
  "deleted": [
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798700630113,
+ "rev": 1798700642782,
  "portfolio": [
   {
    "name": "Vid",
