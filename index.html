@@ -377,6 +377,14 @@ body[data-page=portfolio] #pm{display:none}
 #track>*{flex:none;margin-right:clamp(36px,6vw,72px)}#track img{height:clamp(30px,5vw,48px);width:auto;max-width:180px;object-fit:contain}
 #track span{font:900 clamp(.95rem,2vw,1.25rem) Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;color:#777;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;gap:12px}#track [aria-hidden]{display:none}}
+/* large viewer on every device */
+#pop#pop{width:min(96vw,1100px)!important;max-width:96vw!important;max-height:96dvh!important}
+#pop#pop .body{align-items:flex-start;justify-content:center;gap:28px}
+#pop#pop #pv.phone:has(video){width:auto!important;height:auto!important;aspect-ratio:auto!important;border:0!important;background:transparent!important;display:block}
+#pop#pop #pv video{display:block;height:min(74dvh,calc(96dvh - 220px));width:auto;max-width:100%;aspect-ratio:auto 9/16;object-fit:contain;background:#000;border-radius:12px;margin:0 auto}
+@media(min-width:700px){#pop#pop .body{flex-wrap:nowrap}#pop#pop #player{flex:0 1 auto;max-width:64%;min-width:0}#pop#pop .body>div:last-child{flex:1 1 230px;min-width:220px;max-width:380px;font-size:1.05rem;line-height:1.7}}
+@media(max-width:699px){#pop#pop{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important}#pop#pop #pv video{height:auto;width:100%;max-height:74dvh}}
+#work .card .phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -417,9 +425,9 @@ body[data-page=portfolio] #pm{display:none}
 </section>
 
 <dialog id="pop"><button id="x" aria-label="Close">×</button><h3 id="pt" style="margin-top:20px"></h3><div class="body"><div id="player"><div class="phone" id="pv"></div><div id="nav"><button id="prev" aria-label="Previous video">‹</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next video">›</button></div><button id="big" aria-pressed="false">Enlarge</button><button type="button" id="fs">Full screen</button></div><div><p id="pd" style="white-space:pre-line"></p><a class="more" id="pm" href="#portfolio">See more</a></div></div></dialog>
-<section id="portfolio" class="page"><h2>“Portfolio”</h2><p class="about">Ars Loca Studio was founded in Nairobi in 2024 as an interior design visualisation company. We soon saw a gap: pictures alone could not always help people understand a space. So we built an immersive visualisation approach that lets organisations step inside their ideas, present them with clarity and make decisions with confidence.</p>
-<p class="about"><b>Below is some of the work we have done.</b></p>
-<div id="folio" class="grid"></div><div id="brands"><h3>Brands We’ve Worked With</h3><div class="marq"><div id="track"></div></div></div></section>
+<section id="portfolio" class="page"><h2>“Portfolio”</h2><p class="about">Founded in Nairobi in 2024, Ars Loca Studio began as an interior design visualisation practice. We soon recognised that still imagery alone often leaves clients uncertain about how a space will look and feel. In response, we developed immersive visualisation experiences that enable organisations to communicate ideas with clarity, engage their audiences and make confident decisions before work begins.</p>
+<p class="about"><b>A selection of our work</b></p>
+<div id="folio" class="grid"></div><div id="brands"><div class="marq"><div id="track"></div></div></div></section>
 <section id="expo" class="page"><h2>“Upcoming Expos”</h2><p>Construction and building expos to plan for. Confirm dates with the organiser before you travel.</p><div class="tabs"><button type="button" data-f="KE" aria-pressed="true">Kenya</button><button type="button" data-f="all" aria-pressed="false">All Africa</button></div><div id="expos"></div></section>
 <section id="careers" class="page"><h2>“Careers”</h2><div id="jobs" class="grid"></div>
 <div id="nojobs"><p>No offers currently.</p><div id="fly" aria-hidden="true"><svg viewBox="0 0 40 30" width="34"><ellipse class="wing" cx="14" cy="9" rx="10" ry="6" fill="#bfe6ff" opacity=".85"/><ellipse class="wing" cx="27" cy="9" rx="10" ry="6" fill="#bfe6ff" opacity=".85"/><ellipse cx="20" cy="18" rx="6" ry="9" fill="#333"/><circle cx="17" cy="9" r="3" fill="#b00"/><circle cx="23" cy="9" r="3" fill="#b00"/></svg></div></div></section>
@@ -474,7 +482,7 @@ const SITE={
 /* ======================= END OF EDIT AREA ========================= */
 // added from the website with the owner shortcuts (content.js)
 (()=>{const C=window.CONTENT||{};SITE.projects=SITE.projects.filter(p=>!(C.deleted||[]).includes(p.name));(C.projects||[]).forEach(p=>SITE.projects.push({name:p.name,text:p.text,videos:[]}));
-SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]));SITE.projects.forEach(p=>{const t=(C.texts||{})[p.name];if(t!==undefined)p.text=t})})();
+SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]));SITE.projects.forEach(p=>{const t=(C.texts||{})[p.name];if(t!==undefined)p.text=t});(C.portfolio||[]).forEach(p=>{if(!SITE.projects.some(q=>q.name===p.name))SITE.projects.push({name:p.name,text:p.text||'',link:p.link||'',port:true,videos:[...(p.videos||[]),...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))})})})();
 
 // Footage found by name: videos/design-forty-1.mp4, -2, -3 ... (only for projects with no videos listed)
 SITE.projects.forEach((p,i)=>{const listed=p.videos.length;const slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -883,6 +891,19 @@ function chime(){try{ac2=ac2||new AudioContext();ac2.resume();[[784,0],[1175,.13
 const smile='<svg viewBox="0 0 40 40" width="100%"><circle cx="20" cy="20" r="18" fill="#ffd21f"/><path d="M14 14v3M26 14v3M11 24q9 11 18 0" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>';
 function hiss(){try{const n=ac2.sampleRate*2,b=ac2.createBuffer(1,n,ac2.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const o=ac2.createBufferSource(),v=ac2.createGain();o.buffer=b;v.gain.value=.05;o.connect(v).connect(ac2.destination);o.start()}catch(e){}}
 function ding(){try{ac2=ac2||new AudioContext();ac2.resume();const n=ac2.currentTime;[196,247,370].forEach(f=>{const o=ac2.createOscillator(),v=ac2.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.001,n);v.gain.exponentialRampToValueAtTime(.16,n+.01);v.gain.exponentialRampToValueAtTime(.001,n+.7);o.connect(v).connect(ac2.destination);o.start(n);o.stop(n+.75)})}catch(e){}}
+function holidaySound(kind,secs){try{const ac=ac2=ac2||new AudioContext();
+ const play=()=>{const t0=ac.currentTime;
+  const tone=(f,at,len,vol,type='sine',to)=>{const o=ac.createOscillator(),v=ac.createGain(),n=t0+at;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+len);v.gain.setValueAtTime(.001,n);v.gain.exponentialRampToValueAtTime(vol,n+.02);v.gain.exponentialRampToValueAtTime(.001,n+len);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+len+.05)};
+  for(let a=0,i=0;a<secs-.4;i++){
+   if(kind==='xmas'){[2637,3520,4186].forEach(f=>tone(f+Math.random()*40,a,.14,.018,'triangle'));a+=i%3===2?.42:.21}
+   else if(kind==='fire'){tone(500,a,.35,.02,'sine',1600);tone(150,a+.36,.6,.09,'triangle',40);for(let k=0;k<8;k++)tone(1500+Math.random()*3000,a+.4+Math.random()*.4,.08,.012,'square');a+=.75}
+   else if(kind==='love'){tone(380,a,.16,.05,'sine',900);a+=.35}
+   else if(kind==='flag'){tone([392,523,659,784,659,784][i%6],a,.3,.04,'triangle');a+=.25}
+   else{tone([523,659,784,1047][i%4],a,.5,.035);a+=.3}}};
+ if(ac.state==='running')return play();
+ // browsers hold sound until the visitor touches the page, so start it on the first touch
+ const until=Date.now()+secs*1000,go=()=>{removeEventListener('pointerdown',go);removeEventListener('keydown',go);ac.resume().then(()=>{if(Date.now()<until)play()})};
+ addEventListener('pointerdown',go);addEventListener('keydown',go);ac.resume().then(()=>{}).catch(()=>{})}catch(e){}}
 function party(intro){if(!intro){if(document.body.dataset.page||!armed||document.querySelector('dialog[open]')||innerHeight+scrollY<document.documentElement.scrollHeight-4)return;armed=false;}
  if(!title)return;
  const name=title[1],o=document.createElement('div');o.id='show';o.setAttribute('role','status');o.innerHTML='<canvas></canvas>';o.setAttribute('aria-label','Holiday animation');document.body.append(o);
@@ -892,7 +913,7 @@ function party(intro){if(!intro){if(document.body.dataset.page||!armed||document
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=Date.now(),paint=scene(x,W,H,S,kind,false);
  (function draw(){if(!o.isConnected)return;paint(still?2:(Date.now()-t0)/1000);
   requestAnimationFrame(draw)})();
- const ms=intro?1000:5000;o.style.animationDuration=ms+'ms';setTimeout(()=>o.remove(),ms)}
+ const ms=intro?3000:5000;holidaySound(kind,intro?3:5);o.style.animationDuration=ms+'ms';setTimeout(()=>o.remove(),ms)}
 if(title){let fresh=true;try{fresh=!sessionStorage.getItem('arsloca-intro');sessionStorage.setItem('arsloca-intro','1')}catch(e){}if(fresh)party(true)}
 addEventListener('wheel',e=>{if(e.deltaY>0)party()},{passive:true});
 addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
@@ -963,22 +984,25 @@ document.addEventListener('error',e=>{const v=e.target,u=v.tagName==='VIDEO'&&v.
 </script>
 <script>
 // Portfolio: every Selected Work project, plus the extra work added with + + +
-window.PORT=((window.CONTENT||{}).portfolio||[]).slice();
 const linkThumb=(url,box)=>{const put=src=>{const i=new Image();i.alt='';i.onload=()=>box.prepend(i);i.src=src};
  const yt=url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);if(yt)return put(`https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`);
  const api=/vimeo\.com/.test(url)?'https://vimeo.com/api/oembed.json?url=':/tiktok\.com/.test(url)?'https://www.tiktok.com/oembed?url=':'';
  if(api)fetch(api+encodeURIComponent(url)).then(r=>r.json()).then(j=>j.thumbnail_url&&put(j.thumbnail_url)).catch(()=>{})};
+window.ORDER=((window.CONTENT||{}).order||[]).slice();
+const webLink=p=>/^https?:\/\//i.test(p.link||'')?p.link:'';
+window.sorted=()=>{const at=n=>{const k=ORDER.indexOf(n);return k<0?1e6:k};return SITE.projects.map((p,i)=>({p,i})).filter(x=>!x.p.gone).sort((a,b)=>at(a.p.name)-at(b.p.name)||a.i-b.i)};
+function openAny(i){openWork(i);const link=webLink(SITE.projects[i]);if(!link)return;const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.className='btn fill';a.textContent='Watch video';document.getElementById('pd').append(document.createElement('br'),a)}
 window.renderPortfolio=()=>{const grid=document.getElementById('folio');grid.innerHTML='';
- const card=(name,video,link,go)=>{const c=document.createElement('article');c.className='card';c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Open '+name);c.innerHTML='<div class="phone"></div><h3></h3>';
-  c.querySelector('h3').textContent=name;const box=c.firstChild;
+ sorted().forEach(({p,i})=>{const c=document.createElement('article');c.className='card';c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Open '+p.name);c.innerHTML='<div class="phone"></div><h3></h3>';
+  c.querySelector('h3').textContent=p.name;const box=c.firstChild,video=VIDEOS[i][0];
   if(video){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=video+(video.startsWith('blob:')?'':'#t=1');box.append(v)}
-  else if(link){box.innerHTML='<span class="play">▶</span>';linkThumb(link,box)}else box.textContent='Footage coming soon';
-  c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};grid.append(c)};
- SITE.projects.forEach((p,i)=>{if(!p.gone)card(p.name,VIDEOS[i][0],'',()=>openWork(i))});
- PORT.forEach(p=>{const list=p.videos||[],web=/^https?:\/\//i.test(p.link||'')?p.link:'';card(p.name,list[0],web,()=>{VIDEOS.port=list.slice();work='port';clip=0;window.portItem=p;
-  document.getElementById('pt').textContent=p.name;document.getElementById('pd').textContent=p.text||'';enlarge(false);show9();
-  if(web){const a=document.createElement('a');a.href=web;a.target='_blank';a.rel='noopener';a.className='btn fill';a.textContent='Watch video';const pv=document.getElementById('pv');if(list.length)document.getElementById('pd').append(document.createElement('br'),a);else pv.replaceChildren(a)}
-  pop.showModal()})})};
+  else if(webLink(p)){box.innerHTML='<span class="play">▶</span>';linkThumb(p.link,box)}else box.textContent='Footage coming soon';
+  c.onclick=()=>openAny(i);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAny(i)}};grid.append(c)})};
+// Selected Work on the homepage = the first four in the list
+window.applyOrder=names=>{if(names)ORDER=names.slice();const cards=document.querySelectorAll('#work .card');cards.forEach(c=>c.style.display='none');
+ sorted().slice(0,4).forEach(({p,i},n)=>{const c=cards[i];if(!c)return;c.style.display='';c.style.order=n;const box=c.querySelector('.phone');
+  if(webLink(p)){c.onclick=()=>openAny(i);if(!VIDEOS[i][0]&&!box.querySelector('img')){box.style.position='relative';box.innerHTML='▶';linkThumb(p.link,box)}}});renderPortfolio()};
+applyOrder();
 addEventListener('hashchange',()=>{if(location.hash==='#portfolio')renderPortfolio()});if(location.hash==='#portfolio')renderPortfolio();
 document.getElementById('fs').onclick=()=>{const v=document.querySelector('#pv video');if(!v)return;v.play().catch(()=>{});
  if(v.requestFullscreen)v.requestFullscreen().catch(()=>v.webkitEnterFullscreen&&v.webkitEnterFullscreen());else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
@@ -1065,6 +1089,6 @@ window.renderBrands=()=>{const t=document.getElementById('track'),list=brandList
  [...half,...half].forEach((b,i)=>{let e;if(b.src){e=new Image();e.src=b.src;e.alt=b.name;e.onerror=()=>{e.onerror=null;e.src='https://raw.githubusercontent.com/j0hnton/arsloca-studio/HEAD/'+b.src}}else{e=document.createElement('span');e.textContent=b.name}if(i>=half.length)e.setAttribute('aria-hidden','true');t.append(e)})};
 renderBrands();
 </script>
-<script src="owner.js?v=9"></script>
+<script src="owner.js?v=11"></script>
 </body>
 </html>

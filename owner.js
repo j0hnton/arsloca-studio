@@ -75,11 +75,11 @@ function uploadForm(index, dropped) {
     if (!fresh && !files.length) throw new Error('Choose a video.');
     const urls = await upload(name, files);
     await change(c => {
-      if (fresh) { c.projects.push({ name, text }); if (c.texts) delete c.texts[name] }
+      if (fresh) { c.projects.push({ name, text }); if (c.texts) delete c.texts[name]; c.order = [name, ...names()] }
       c.videos[name] = [...(c.videos[name] || []), ...urls];
     }, 'Update selected work: ' + name);
     const i = fresh ? liveProject(name, text) : +sel.value;
-    VIDEOS[i].push(...files.map(f => URL.createObjectURL(f))); thumb(i);
+    VIDEOS[i].push(...files.map(f => URL.createObjectURL(f))); thumb(i); applyOrder(fresh ? [name, ...names().filter(n => n !== name)] : null);
     d.close(); toast(fresh ? name + ' added to Selected Work' : 'Video added to ' + name);
     history.pushState(null, '', '#work'); dispatchEvent(new HashChangeEvent('hashchange')); flash(document.querySelectorAll('#work .card')[i]);
   });
@@ -105,13 +105,13 @@ function uploadForm(index, dropped) {
       try {
         await change(c => {
           c.projects = c.projects.filter(p => p.name !== project.name); delete c.videos[project.name];
-          c.deleted = [...new Set([...(c.deleted || []), project.name])];
+          c.deleted = [...new Set([...(c.deleted || []), project.name])]; c.portfolio = (c.portfolio || []).filter(q => q.name !== project.name);
         }, 'Delete project: ' + project.name);
         project.gone = true; document.querySelectorAll('#work .card')[o.value].style.display = 'none';
-        o.remove(); row.remove(); paint(); note(''); toast(project.name + ' deleted');
+        o.remove(); row.remove(); paint(); applyOrder(); note(''); toast(project.name + ' deleted');
       } catch (e) { x.disabled = false; note(e.message) }
     };
-    row.append(pencil(project, false), x);
+    row.append(pencil(project, !!project.port), x);
   });
   paint();
 }
@@ -128,7 +128,8 @@ function confirmRemove(what, run) {
 }
 
 const css = document.createElement('style');
-css.textContent = `#own .row .ed{border:0!important;font-size:1.1rem!important;min-width:44px}#own .row span.name{flex:1}
+css.textContent = `#own .row .grip{touch-action:none;cursor:grab;border:0!important;font-size:1.3rem!important;min-width:44px}#own .row.lift{background:var(--card);outline:2px solid #5000ff}#own .row span.name{user-select:none}
+#own .row .ed{border:0!important;font-size:1.1rem!important;min-width:44px}#own .row span.name{flex:1}
 #own .row span.name{padding:8px 12px}#own #list[hidden]{display:none}
 .saved{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;border-left:6px solid #ff5c00;border-radius:6px;padding:14px 22px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px #0006;animation:savedin .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes savedin{from{opacity:0;margin-bottom:-30px}}.card.new{outline:4px solid #ff5c00;animation:savedin .6s}
@@ -161,37 +162,57 @@ function liveJob(title, description) {
   $('a', c).href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent('Application: ' + title);
   $('#jobs').append(c); $('#nojobs').hidden = true; return c;
 }
+const names = () => sorted().map(x => x.p.name);
+const reload = text => { toast(text); setTimeout(() => location.reload(), 1200) };
 function portfolioForm() {
-  show('Add to Portfolio', `<label>Project name<input id="pn" maxlength="60"></label><label>Description<textarea id="px" rows="3"></textarea></label><label>Video link (optional)<input id="pl" type="url" placeholder="https://"></label><label>Video file (optional)<input type="file" id="pf" accept="video/mp4,video/webm" multiple></label><div class="pk"><div id="list"></div></div>`, 'Add project', async () => {
+  show('Portfolio', `<div class="pk">Drag ≡ to reorder. The top four show in Selected Work.<div id="list"></div></div><label>New project name<input id="pn" maxlength="60"></label><label>Description<textarea id="px" rows="3"></textarea></label><label>Video link (optional)<input id="pl" type="url" placeholder="https://"></label><label>Video file (optional)<input type="file" id="pf" accept="video/mp4,video/webm" multiple></label>`, 'Add project', async () => {
     const name = $('#pn', d).value.trim(), text = $('#px', d).value.trim(), link = $('#pl', d).value.trim(), files = [...$('#pf', d).files];
     if (!slug(name)) throw new Error('Add a project name.');
     if (link && !/^https?:\/\//i.test(link)) throw new Error('The link should start with https://');
-    if ([...SITE.projects.filter(p => !p.gone), ...PORT].some(p => p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
+    if (SITE.projects.some(p => !p.gone && p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
     const videos = files.length ? await upload(name, files) : [];
-    await change(c => { c.portfolio = [...(c.portfolio || []), { name, text, link, videos }] }, 'Add to portfolio: ' + name);
-    PORT.push({ name, text, link, videos: files.map(f => URL.createObjectURL(f)) });
-    d.close(); toast(name + ' added to Portfolio'); renderPortfolio(); flash($('#folio .card:last-child'));
+    await change(c => { c.portfolio = [...(c.portfolio || []), { name, text, link, videos }]; delete (c.videos || {})[name] }, 'Add to portfolio: ' + name);
+    d.close(); reload(name + ' added');
   });
-  const list = $('#list', d); list.hidden = false;
-  SITE.projects.filter(p => !p.gone).forEach(p => {
-    const row = document.createElement('div'), label = document.createElement('span');
-    row.className = 'row'; label.className = 'name'; label.textContent = p.name; row.append(label, pencil(p, false)); list.append(row);
-  });
-  PORT.forEach(p => {
-    const row = document.createElement('div'), label = document.createElement('span'), x = document.createElement('button');
-    row.className = 'row'; label.className = 'name'; label.textContent = p.name; x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + p.name);
-    x.onclick = async () => {
-      if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
-      x.disabled = true;
-      try {
-        await change(c => { c.portfolio = (c.portfolio || []).filter(q => q.name !== p.name) }, 'Delete from portfolio: ' + p.name);
-        PORT.splice(PORT.indexOf(p), 1); row.remove(); renderPortfolio(); toast(p.name + ' deleted');
-      } catch (e) { x.disabled = false; note(e.message) }
+  const list = $('#list', d);
+  const save = () => {
+    const order = [...list.children].map(r => r.dataset.name), before = names();
+    if (order.join('|') === before.join('|')) return;
+    applyOrder(order);
+    background('New order', () => change(c => { c.order = order }, 'Reorder projects'), () => applyOrder(before));
+  };
+  sorted().forEach(({ p }) => {
+    const row = document.createElement('div'), grip = document.createElement('button'), label = document.createElement('span');
+    row.className = 'row'; row.dataset.name = p.name; label.className = 'name'; label.textContent = p.name;
+    grip.type = 'button'; grip.className = 'grip'; grip.textContent = '≡'; grip.setAttribute('aria-label', 'Move ' + p.name + ' with the arrow keys or by dragging');
+    let drag = false;
+    grip.onpointerdown = e => { drag = true; grip.setPointerCapture(e.pointerId); row.classList.add('lift') };
+    grip.onpointermove = e => {
+      if (!drag) return;
+      const next = [...list.children].find(r => r !== row && e.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
+      if ((next || null) !== row.nextElementSibling) { list.insertBefore(row, next || null); grip.setPointerCapture(e.pointerId) }
+      const box = list.getBoundingClientRect(); if (e.clientY < box.top + 30) list.scrollTop -= 12; if (e.clientY > box.bottom - 30) list.scrollTop += 12;
     };
-    row.append(label, pencil(p, true), x); list.append(row);
+    const end = () => { if (!drag) return; drag = false; row.classList.remove('lift'); save() };
+    grip.onpointerup = grip.onpointercancel = end;
+    grip.onkeydown = e => {
+      const other = e.key === 'ArrowUp' ? row.previousElementSibling : e.key === 'ArrowDown' ? row.nextElementSibling : null; if (!other) return;
+      e.preventDefault(); list.insertBefore(row, e.key === 'ArrowUp' ? other : other.nextElementSibling); grip.focus(); save();
+    };
+    row.append(grip, label, pencil(p, !!p.port));
+    if (p.port) {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + p.name);
+      x.onclick = async () => {
+        if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
+        x.disabled = true;
+        try { await change(c => { c.portfolio = (c.portfolio || []).filter(q => q.name !== p.name) }, 'Delete from portfolio: ' + p.name); d.close(); reload(p.name + ' deleted') }
+        catch (e) { x.disabled = false; note(e.message) }
+      };
+      row.append(x);
+    }
+    list.append(row);
   });
 }
-// Edit description: opened with the pencil in the + + and + + + menus
 function editForm(item, port) {
   show('Edit description', '<label><span class="who"></span><textarea id="et" rows="7"></textarea></label>', 'Save changes', async () => {
     const text = $('#et', d).value.trim();
@@ -200,7 +221,7 @@ function editForm(item, port) {
       else c.texts = { ...(c.texts || {}), [item.name]: text };
     }, 'Edit description: ' + item.name);
     item.text = text;
-    if (!port) $('p', document.querySelectorAll('#work .card')[SITE.projects.indexOf(item)]).textContent = text;
+    $('p', document.querySelectorAll('#work .card')[SITE.projects.indexOf(item)]).textContent = text;
     d.close(); toast('Description updated');
   });
   $('.who', d).textContent = item.name; $('#et', d).value = item.text || '';
@@ -210,6 +231,21 @@ function pencil(item, port) {
   b.type = 'button'; b.className = 'ed'; b.textContent = '✎'; b.setAttribute('aria-label', 'Edit description of ' + item.name);
   b.onclick = () => editForm(item, port); return b;
 }
+// one save at a time; keep the tab open until it finishes
+let queue = Promise.resolve(), pending = 0;
+function background(name, job, undo) {
+  pending++;
+  queue = queue.then(job).then(() => toast(name + ' saved'), e => { undo(); toast(name + ' was not saved: ' + e.message) }).finally(() => pending--);
+}
+addEventListener('beforeunload', e => { if (pending) { e.preventDefault(); e.returnValue = '' } });
+async function shrink(file) {
+  try {
+    const img = await createImageBitmap(file), k = Math.min(1, 160 / img.height, 600 / img.width), c = document.createElement('canvas');
+    if (k === 1) return file;
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(b => ok(b || file), 'image/png'));
+  } catch (e) { return file }
+}
 function brandForm() {
   show('Brand logos', '<label>Brand name<input id="bn" maxlength="60"></label><label>Logo (PNG)<input type="file" id="bf" accept="image/png"></label><div class="pk"><div id="list"></div></div>', 'Add logo', async () => {
     const name = $('#bn', d).value.trim(), file = $('#bf', d).files[0];
@@ -217,21 +253,23 @@ function brandForm() {
     if (!file || file.type !== 'image/png') throw new Error('Choose a PNG logo.');
     if (file.size > 2e6) throw new Error('Please use a logo under 2 MB.');
     if (BRANDS.some(b => b.name.toLowerCase() === name.toLowerCase())) throw new Error('That brand already has a logo. Delete it first.');
-    const src = `brands/${slug(name)}-${Date.now()}.png`;
-    await gh('/contents/' + src, { method: 'PUT', body: JSON.stringify({ message: 'Add logo: ' + name, content: await read(file) }) });
-    await change(c => { c.brands = [...(c.brands || []), { name, src }] }, 'Add brand: ' + name);
-    BRANDS.push({ name, src: URL.createObjectURL(file), path: src }); renderBrands(); d.close(); toast(name + ' logo added');
+    const small = await shrink(file), item = { name, src: URL.createObjectURL(small) };
+    BRANDS.push(item); renderBrands(); d.close(); toast(name + ' logo added. Saving…');
+    background(name, async () => {
+      const src = `brands/${slug(name)}-${Date.now()}.png`;
+      await gh('/contents/' + src, { method: 'PUT', body: JSON.stringify({ message: 'Add logo: ' + name, content: await read(small) }) });
+      await change(c => { c.brands = [...(c.brands || []), { name, src }] }, 'Add brand: ' + name);
+    }, () => { BRANDS.splice(BRANDS.indexOf(item), 1); renderBrands() });
   });
   brandList().forEach(b => {
     const row = document.createElement('div'), label = document.createElement('span'), x = document.createElement('button');
     row.className = 'row'; label.className = 'name'; label.textContent = b.name + (b.src ? '' : ' (placeholder)'); x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + b.name);
     x.onclick = async () => {
       if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
-      x.disabled = true;
-      try {
-        await change(c => { c.brands = (c.brands || []).filter(q => q.name !== b.name); c.hiddenBrands = [...new Set([...(c.hiddenBrands || []), b.name])] }, 'Delete brand: ' + b.name);
-        const i = BRANDS.findIndex(q => q.name === b.name); if (i >= 0) BRANDS.splice(i, 1); BRANDS_HIDDEN.push(b.name); row.remove(); renderBrands(); toast(b.name + ' removed');
-      } catch (e) { x.disabled = false; note(e.message) }
+      const i = BRANDS.findIndex(q => q.name === b.name), old = i >= 0 ? BRANDS.splice(i, 1)[0] : null;
+      BRANDS_HIDDEN.push(b.name); row.remove(); renderBrands(); toast(b.name + ' removed. Saving…');
+      background(b.name, () => change(c => { c.brands = (c.brands || []).filter(q => q.name !== b.name); c.hiddenBrands = [...new Set([...(c.hiddenBrands || []), b.name])] }, 'Delete brand: ' + b.name),
+        () => { if (old) BRANDS.push(old); BRANDS_HIDDEN.splice(BRANDS_HIDDEN.indexOf(b.name), 1); renderBrands() });
     };
     row.append(label, x); $('#list', d).append(row);
   });
