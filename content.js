@@ -18,7 +18,7 @@ window.CONTENT={
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798701606163,
+ "rev": 1798701610699,
  "portfolio": [
   {
    "name": "Vid",
@@ -35,6 +35,7 @@ window.CONTENT={
  ],
  "hiddenBrands": [
   "Rarian Ceramics",
-  "Design Forty"
+  "Design Forty",
+  "Pro-Concept Studio"
  ]
 };
