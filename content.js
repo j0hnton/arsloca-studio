@@ -1,19 +1,11 @@
 window.CONTENT={
- "projects": [
-  {
-   "name": "Tries x",
-   "text": "X"
-  }
- ],
+ "projects": [],
  "videos": {
   "Rarian Ceramics": [
    "videos/rarian-ceramics-u1798590509361.mp4"
   ],
   "Pro-Concept Studio": [
    "videos/pro-concept-studio-u1798590675497.mp4"
-  ],
-  "Tries x": [
-   "videos/tries-x-u1798613885770.mp4"
   ]
  },
  "jobs": [
@@ -24,9 +16,10 @@ window.CONTENT={
  ],
  "hidden": [],
  "deleted": [
-  "John's Private Repo"
+  "John's Private Repo",
+  "Tries x"
  ],
- "rev": 1798619026545,
+ "rev": 1798700630113,
  "portfolio": [
   {
    "name": "Vid",
