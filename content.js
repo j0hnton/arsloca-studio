@@ -2,9 +2,7 @@ window.CONTENT={
  "projects": [],
  "videos": {
   "Rarian Ceramics": [],
-  "Pro-Concept Studio": [
-   "videos/pro-concept-studio-u1798590675497.mp4"
-  ]
+  "Pro-Concept Studio": []
  },
  "jobs": [
   {
@@ -13,13 +11,14 @@ window.CONTENT={
   }
  ],
  "hidden": [
-  "videos/rarian-ceramics-u1798590509361.mp4"
+  "videos/rarian-ceramics-u1798590509361.mp4",
+  "videos/pro-concept-studio-u1798590675497.mp4"
  ],
  "deleted": [
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798700642782,
+ "rev": 1798700649485,
  "portfolio": [
   {
    "name": "Vid",
