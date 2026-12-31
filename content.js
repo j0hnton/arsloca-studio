@@ -18,12 +18,16 @@ window.CONTENT={
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798701918636,
+ "rev": 1798711707906,
  "portfolio": [],
  "brands": [
   {
    "name": "Ars Loca",
    "src": "brands/ars-loca-1798701500471.png"
+  },
+  {
+   "name": "Proconcept",
+   "src": "brands/proconcept-1798711705175.png"
   }
  ],
  "hiddenBrands": [
