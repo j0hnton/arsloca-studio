@@ -18,7 +18,7 @@ window.CONTENT={
   "John's Private Repo",
   "Tries x"
  ],
- "rev": 1798701503339,
+ "rev": 1798701596520,
  "portfolio": [
   {
    "name": "Vid",
@@ -32,5 +32,8 @@ window.CONTENT={
    "name": "Ars Loca",
    "src": "brands/ars-loca-1798701500471.png"
   }
+ ],
+ "hiddenBrands": [
+  "Rarian Ceramics"
  ]
 };
