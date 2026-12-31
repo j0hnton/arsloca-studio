@@ -489,7 +489,7 @@ const SITE={
 /* ======================= END OF EDIT AREA ========================= */
 // added from the website with the owner shortcuts (content.js)
 (()=>{const C=window.CONTENT||{};SITE.projects=SITE.projects.filter(p=>!(C.deleted||[]).includes(p.name));(C.projects||[]).forEach(p=>SITE.projects.push({name:p.name,text:p.text,videos:[]}));
-SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]));SITE.projects.forEach(p=>{const t=(C.texts||{})[p.name];if(t!==undefined)p.text=t});(C.portfolio||[]).forEach(p=>{if(!SITE.projects.some(q=>q.name===p.name))SITE.projects.push({name:p.name,text:p.text||'',link:p.link||'',port:true,videos:[...(p.videos||[]),...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))})})})();
+SITE.projects.forEach(p=>{p.videos=[...p.videos,...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))});SITE.jobs.push(...(C.jobs||[]));SITE.projects.forEach(p=>{const t=(C.texts||{})[p.name];if(t!==undefined)p.text=t});(C.portfolio||[]).forEach(p=>{if(!SITE.projects.some(q=>q.name===p.name))SITE.projects.push({name:p.name,text:p.text||'',link:p.link||'',port:true,videos:[...(p.videos||[]),...((C.videos||{})[p.name]||[])].filter(u=>!(C.hidden||[]).includes(u))})});SITE.projects.forEach(p=>{const t=(C.texts||{})[p.name];if(t!==undefined)p.text=t;const l=(C.links||{})[p.name];if(l!==undefined)p.link=l})})();
 
 // Footage found by name: videos/design-forty-1.mp4, -2, -3 ... (only for projects with no videos listed)
 SITE.projects.forEach((p,i)=>{const listed=p.videos.length;const slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -996,6 +996,9 @@ const linkThumb=(url,box)=>{const put=src=>{const i=new Image();i.alt='';i.onloa
  const api=/vimeo\.com/.test(url)?'https://vimeo.com/api/oembed.json?url=':/tiktok\.com/.test(url)?'https://www.tiktok.com/oembed?url=':'';
  if(api)fetch(api+encodeURIComponent(url)).then(r=>r.json()).then(j=>j.thumbnail_url&&put(j.thumbnail_url)).catch(()=>{})};
 window.ORDER=((window.CONTENT||{}).order||[]).slice();
+// job applications go to your Google Form (set it when posting a job); email until then
+window.APPLY_FORM=(window.CONTENT||{}).applyForm||'';
+document.addEventListener('click',e=>{if(!window.APPLY_FORM||!e.target.closest('#jobs .card a.btn'))return;e.preventDefault();e.stopPropagation();window.open(window.APPLY_FORM,'_blank','noopener')},true);
 const webLink=p=>/^https?:\/\//i.test(p.link||'')?p.link:'';
 window.sorted=()=>{const at=n=>{const k=ORDER.indexOf(n);return k<0?1e6:k};return SITE.projects.map((p,i)=>({p,i})).filter(x=>!x.p.gone).sort((a,b)=>at(a.p.name)-at(b.p.name)||a.i-b.i)};
 function openAny(i){openWork(i);const link=webLink(SITE.projects[i]);if(!link)return;const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.className='btn fill';a.textContent='Watch video';document.getElementById('pd').append(document.createElement('br'),a)}
@@ -1096,6 +1099,6 @@ window.renderBrands=()=>{const t=document.getElementById('track'),list=brandList
  [...half,...half].forEach((b,i)=>{let e;if(b.src){e=new Image();e.src=b.src;e.alt=b.name;e.onerror=()=>{e.onerror=null;e.src='https://raw.githubusercontent.com/j0hnton/arsloca-studio/HEAD/'+b.src}}else{e=document.createElement('span');e.textContent=b.name}if(i>=half.length)e.setAttribute('aria-hidden','true');t.append(e)})};
 renderBrands();
 </script>
-<script src="owner.js?v=11"></script>
+<script src="owner.js?v=12"></script>
 </body>
 </html>

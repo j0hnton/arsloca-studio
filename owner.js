@@ -64,71 +64,25 @@ async function upload(name, files) {
 }
 const DONE = 'Saved. It will appear after a few minutes. Refresh the page then.';
 
-function uploadForm(index, dropped) {
-  const NEW = 'new';
-  show('Add to Selected Work', `<div class="pk">Project<button type="button" id="cur" aria-expanded="false"></button><div id="list" hidden></div><select id="op" hidden></select></div><div id="onew" hidden><label>Project name<input id="on" maxlength="60"></label><label>Description<textarea id="ot" rows="4"></textarea></label></div><label>Video${dropped ? ' (' + dropped.length + ' ready)' : ''}<input type="file" id="of" accept="video/mp4,video/webm" multiple></label>`, 'Upload', async () => {
-    const sel = $('#op', d), fresh = sel.value === NEW;
-    const name = fresh ? $('#on', d).value.trim() : SITE.projects[sel.value].name, text = fresh ? $('#ot', d).value.trim() : '';
-    const picked = [...$('#of', d).files], files = picked.length ? picked : dropped || [];
-    if (fresh && (!slug(name) || !text)) throw new Error('Add a name and a description.');
-    if (fresh && SITE.projects.some(p => !p.gone && p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
-    if (!fresh && !files.length) throw new Error('Choose a video.');
-    const urls = await upload(name, files);
-    await change(c => {
-      if (fresh) { c.projects.push({ name, text }); if (c.texts) delete c.texts[name]; c.order = [name, ...names()] }
-      c.videos[name] = [...(c.videos[name] || []), ...urls];
-    }, 'Update selected work: ' + name);
-    const i = fresh ? liveProject(name, text) : +sel.value;
-    VIDEOS[i].push(...files.map(f => URL.createObjectURL(f))); thumb(i); applyOrder(fresh ? [name, ...names().filter(n => n !== name)] : null);
-    d.close(); toast(fresh ? name + ' added to Selected Work' : 'Video added to ' + name);
-    history.pushState(null, '', '#work'); dispatchEvent(new HashChangeEvent('hashchange')); flash(document.querySelectorAll('#work .card')[i]);
-  });
-  const sel = $('#op', d);
-  SITE.projects.forEach((p, i) => { if (!p.gone) sel.add(new Option(p.name, i)) });
-  sel.add(new Option('＋ New project', NEW));
-  if (index >= 0) sel.value = index;
-  const cur = $('#cur', d), list = $('#list', d);
-  const open = o => { list.hidden = !o; cur.setAttribute('aria-expanded', o) };
-  const paint = () => { cur.textContent = sel.options[sel.selectedIndex].text + '  ▾'; $('#onew', d).hidden = sel.value !== NEW };
-  cur.onclick = () => open(list.hidden);
-  [...sel.options].forEach(o => {
-    const row = document.createElement('div'), pick = document.createElement('button');
-    row.className = 'row'; pick.type = 'button'; pick.className = 'name'; pick.textContent = o.text;
-    pick.onclick = () => { sel.value = o.value; paint(); open(false) };
-    row.append(pick); list.append(row);
-    if (o.value === NEW) return;
-    const x = document.createElement('button'), project = SITE.projects[o.value];
-    x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + project.name);
-    x.onclick = async () => {
-      if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
-      x.disabled = true; note('Deleting…');
-      try {
-        await change(c => {
-          c.projects = c.projects.filter(p => p.name !== project.name); delete c.videos[project.name];
-          c.deleted = [...new Set([...(c.deleted || []), project.name])]; c.portfolio = (c.portfolio || []).filter(q => q.name !== project.name);
-        }, 'Delete project: ' + project.name);
-        project.gone = true; document.querySelectorAll('#work .card')[o.value].style.display = 'none';
-        o.remove(); row.remove(); paint(); applyOrder(); note(''); toast(project.name + ' deleted');
-      } catch (e) { x.disabled = false; note(e.message) }
-    };
-    row.append(pencil(project, !!project.port), x);
-  });
-  paint();
-}
 function jobForm() {
-  show('New opening', '<label>Job title<input id="jt" maxlength="80"></label><label>Description<textarea id="jd" rows="6"></textarea></label>', 'Post job', async () => {
+  show('New opening', '<label>Job title<input id="jt" maxlength="80"></label><label>Description<textarea id="jd" rows="6"></textarea></label><label>Google Form link for applications<input id="jf" type="url" placeholder="https://forms.gle/..."></label>', 'Post job', async () => {
     const title = $('#jt', d).value.trim(), description = $('#jd', d).value.trim();
+    const form = $('#jf', d).value.trim();
+    if (form && !/^https:\/\/(forms\.gle|docs\.google\.com\/forms)\//i.test(form)) throw new Error('Paste a Google Forms link.');
     if (!title || !description) throw new Error('Add a title and a description.');
-    await change(c => c.jobs.push({ title, description }), 'Post job: ' + title);
+    await change(c => { c.jobs.push({ title, description }); c.applyForm = form }, 'Post job: ' + title);
+    window.APPLY_FORM = form;
     d.close(); toast('Job posted'); flash(liveJob(title, description));
   });
+  $('#jf', d).value = window.APPLY_FORM || '';
 }
 function confirmRemove(what, run) {
   show('Remove this ' + what + '?', '', 'Remove', async () => { await run(); d.close(); toast('Removed') });
 }
 
 const css = document.createElement('style');
-css.textContent = `#own .row .grip{touch-action:none;cursor:grab;border:0!important;font-size:1.3rem!important;min-width:44px}#own .row.lift{background:var(--card);outline:2px solid #5000ff}#own .row span.name{user-select:none}
+css.textContent = `#own #vids{display:grid;gap:6px}#own .row video{width:44px;height:70px;object-fit:cover;background:#000;border-radius:4px;margin-right:10px}#own .row.off video,#own .row.off .name{opacity:.3;text-decoration:line-through}
+#own .row .grip{touch-action:none;cursor:grab;border:0!important;font-size:1.3rem!important;min-width:44px}#own .row.lift{background:var(--card);outline:2px solid #5000ff}#own .row span.name{user-select:none}
 #own .row .ed{border:0!important;font-size:1.1rem!important;min-width:44px}#own .row span.name{flex:1}
 #own .row span.name{padding:8px 12px}#own #list[hidden]{display:none}
 .saved{position:fixed;z-index:80;left:50%;bottom:28px;transform:translateX(-50%);background:#000;color:#fff;border-left:6px solid #ff5c00;border-radius:6px;padding:14px 22px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px #0006;animation:savedin .4s cubic-bezier(.2,1.6,.4,1)}
@@ -149,13 +103,6 @@ function thumb(i) {
   if (!u) return void (box.textContent = 'Footage coming soon');
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = u; box.replaceChildren(v);
 }
-function liveProject(name, text) {
-  const i = SITE.projects.length; SITE.projects.push({ name, text, videos: [] }); VIDEOS.push(SITE.projects[i].videos);
-  const c = document.createElement('article'); c.className = 'card'; c.tabIndex = 0; c.setAttribute('role', 'button');
-  c.innerHTML = '<div class="phone">Footage coming soon</div><div class="txt"><h3></h3><p></p></div>'; $('h3', c).textContent = name; $('p', c).textContent = text;
-  c.onclick = () => openWork(i); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWork(i) } };
-  $('#work .grid').append(c); return i;
-}
 function liveJob(title, description) {
   const c = document.createElement('article'); c.className = 'card post';
   c.innerHTML = '<h3></h3><p></p><a class="btn fill" target="_blank" rel="noopener">Send CV / portfolio</a>'; $('h3', c).textContent = title; $('p', c).textContent = description;
@@ -171,7 +118,7 @@ function portfolioForm() {
     if (link && !/^https?:\/\//i.test(link)) throw new Error('The link should start with https://');
     if (SITE.projects.some(p => !p.gone && p.name.toLowerCase() === name.toLowerCase())) throw new Error('A project with that name already exists.');
     const videos = files.length ? await upload(name, files) : [];
-    await change(c => { c.portfolio = [...(c.portfolio || []), { name, text, link, videos }]; delete (c.videos || {})[name] }, 'Add to portfolio: ' + name);
+    await change(c => { c.portfolio = [...(c.portfolio || []), { name, text, link, videos }]; delete (c.videos || {})[name]; delete (c.texts || {})[name]; delete (c.links || {})[name]; c.deleted = (c.deleted || []).filter(n => n !== name || !SITE.projects.some(q => q.name === name && !q.port)) }, 'Add to portfolio: ' + name);
     d.close(); reload(name + ' added');
   });
   const list = $('#list', d);
@@ -199,13 +146,13 @@ function portfolioForm() {
       const other = e.key === 'ArrowUp' ? row.previousElementSibling : e.key === 'ArrowDown' ? row.nextElementSibling : null; if (!other) return;
       e.preventDefault(); list.insertBefore(row, e.key === 'ArrowUp' ? other : other.nextElementSibling); grip.focus(); save();
     };
-    row.append(grip, label, pencil(p, !!p.port));
-    if (p.port) {
+    row.append(grip, label, pencil(p));
+    {
       const x = document.createElement('button'); x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete ' + p.name);
       x.onclick = async () => {
         if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Delete?'; return }
         x.disabled = true;
-        try { await change(c => { c.portfolio = (c.portfolio || []).filter(q => q.name !== p.name) }, 'Delete from portfolio: ' + p.name); d.close(); reload(p.name + ' deleted') }
+        try { await change(c => { c.portfolio = (c.portfolio || []).filter(q => q.name !== p.name); c.projects = c.projects.filter(q => q.name !== p.name); delete c.videos[p.name]; c.deleted = [...new Set([...(c.deleted || []), p.name])] }, 'Delete project: ' + p.name); d.close(); reload(p.name + ' deleted') }
         catch (e) { x.disabled = false; note(e.message) }
       };
       row.append(x);
@@ -213,23 +160,43 @@ function portfolioForm() {
     list.append(row);
   });
 }
-function editForm(item, port) {
-  show('Edit description', '<label><span class="who"></span><textarea id="et" rows="7"></textarea></label>', 'Save changes', async () => {
-    const text = $('#et', d).value.trim();
+function editForm(p) {
+  const i = SITE.projects.indexOf(p), gone = new Set();
+  show('Edit project', `<label><span class="who"></span></label><label>Description<textarea id="et" rows="6"></textarea></label><label>Video link (optional)<input id="el" type="url" placeholder="https://"></label><div class="pk">Videos<div id="vids"></div></div><label>Add videos<input type="file" id="ef" accept="video/mp4,video/webm" multiple></label>`, 'Save changes', async () => {
+    const text = $('#et', d).value.trim(), link = $('#el', d).value.trim(), files = [...$('#ef', d).files];
+    if (link && !/^https?:\/\//i.test(link)) throw new Error('The link should start with https://');
+    const added = files.length ? await upload(p.name, files) : [];
     await change(c => {
-      if (port) c.portfolio = (c.portfolio || []).map(q => q.name === item.name ? { ...q, text } : q);
-      else c.texts = { ...(c.texts || {}), [item.name]: text };
-    }, 'Edit description: ' + item.name);
-    item.text = text;
-    $('p', document.querySelectorAll('#work .card')[SITE.projects.indexOf(item)]).textContent = text;
-    d.close(); toast('Description updated');
+      c.texts = { ...(c.texts || {}), [p.name]: text };
+      c.links = { ...(c.links || {}), [p.name]: link };
+      c.videos[p.name] = [...(c.videos[p.name] || []).filter(u => !gone.has(u)), ...added];
+      c.hidden = [...new Set([...(c.hidden || []), ...gone])];
+    }, 'Edit project: ' + p.name);
+    for (const u of gone) { // remove the file itself too
+      if (!u.startsWith('videos/')) continue;
+      try { const f = await gh('/contents/' + u); await gh('/contents/' + u, { method: 'DELETE', body: JSON.stringify({ message: 'Delete ' + u, sha: f.sha }) }) } catch (e) {}
+    }
+    d.close(); reload('Project saved');
   });
-  $('.who', d).textContent = item.name; $('#et', d).value = item.text || '';
+  $('.who', d).textContent = p.name; $('#et', d).value = p.text || ''; $('#el', d).value = p.link || '';
+  const box = $('#vids', d);
+  if (!VIDEOS[i].length) box.textContent = 'No videos yet.';
+  VIDEOS[i].forEach((u, n) => {
+    const row = document.createElement('div'), v = document.createElement('video'), label = document.createElement('span'), x = document.createElement('button');
+    row.className = 'row'; v.src = u + '#t=1'; v.muted = true; v.preload = 'metadata'; label.className = 'name'; label.textContent = 'Video ' + (n + 1);
+    x.type = 'button'; x.className = 'ox'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete video ' + (n + 1));
+    x.onclick = () => {
+      if (gone.delete(u)) { row.classList.remove('off'); x.textContent = '×' }
+      else { gone.add(u); row.classList.add('off'); x.textContent = 'Undo' }
+      note(gone.size ? 'Press Save changes to delete.' : '');
+    };
+    row.append(v, label, x); box.append(row);
+  });
 }
-function pencil(item, port) {
+function pencil(p) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'ed'; b.textContent = '✎'; b.setAttribute('aria-label', 'Edit description of ' + item.name);
-  b.onclick = () => editForm(item, port); return b;
+  b.type = 'button'; b.className = 'ed'; b.textContent = '✎'; b.setAttribute('aria-label', 'Edit ' + p.name);
+  b.onclick = () => editForm(p); return b;
 }
 // one save at a time; keep the tab open until it finishes
 let queue = Promise.resolve(), pending = 0;
@@ -290,10 +257,10 @@ addEventListener('keydown', e => {
     taps = Date.now() - plus < 800 ? taps + 1 : 1; plus = Date.now(); clearTimeout(wait);
     // wait a moment so two, three and four presses can be told apart
     wait = setTimeout(() => {
-      const n = taps, folio = document.body.dataset.page === 'portfolio'; taps = 0; plus = 0;
-      if (d.open || n < (folio ? 3 : 2)) return;
-      const i = pop.open && SITE.projects[work] ? work : -1; if (pop.open) pop.close();
-      unlocked(n >= 4 ? brandForm : folio ? portfolioForm : () => uploadForm(i));
+      const n = taps; taps = 0; plus = 0;
+      if (d.open || n < 3) return;
+      if (pop.open) pop.close();
+      unlocked(n >= 4 ? brandForm : portfolioForm);
     }, 600);
   }
   if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -316,12 +283,5 @@ addEventListener('keyup', e => { if (mac && e.key === 'CapsLock') capsPress() })
 
 // drag a video onto a project card, or into an open project
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => {
-  e.preventDefault();
-  const files = [...e.dataTransfer.files], card = e.target.closest('#work .card'), pop = $('#pop');
-  const i = pop.open ? (SITE.projects[work] ? work : -1) : card ? [...document.querySelectorAll('#work .card')].indexOf(card) : -1;
-  if (i < 0 || !files.length || d.open) return;
-  if (pop.open) pop.close();
-  unlocked(() => uploadForm(i, files));
-});
+addEventListener('drop', e => e.preventDefault());
 })();
